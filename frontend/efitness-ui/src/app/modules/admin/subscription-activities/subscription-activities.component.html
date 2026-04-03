@@ -1,0 +1,48 @@
+<div class="activities-page">
+  <div class="page-header">
+    <h1 class="page-title">Subscription Activity Logs</h1>
+    <p class="page-subtitle">Track member subscription events across the platform</p>
+  </div>
+
+  <div class="toolbar">
+    <select [(ngModel)]="filterType" (change)="onFilterChange()" class="filter-select">
+      <option value="">All activity types</option>
+      <option value="created">Created</option>
+      <option value="cancelled">Cancelled</option>
+      <option value="expired">Expired</option>
+    </select>
+    <span class="count-label">{{ filtered.length }} record(s)</span>
+  </div>
+
+  <div *ngIf="loading" class="state-box">Loading activity logs…</div>
+  <div *ngIf="error" class="state-box error">{{ error }}</div>
+
+  <div *ngIf="!loading && !error">
+    <div *ngIf="filtered.length === 0" class="state-box">No activity records found.</div>
+
+    <div *ngIf="filtered.length > 0" class="table-wrapper">
+      <table class="activity-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Member</th>
+            <th>Subscription ID</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let activity of filtered">
+            <td class="muted">{{ activity.activityId }}</td>
+            <td class="member-name">{{ activity.memberFullName }}</td>
+            <td class="muted">{{ activity.subscriptionId }}</td>
+            <td><span [class]="getTypeClass(activity.activityType)">{{ activity.activityType }}</span></td>
+            <td>{{ activity.description }}</td>
+            <td class="muted">{{ formatDate(activity.occurredAt) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

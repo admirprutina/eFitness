@@ -1,0 +1,115 @@
+<!-- trainer-dashboard.component.html -->
+<div class="trainer-dashboard">
+  <header class="dashboard-header">
+    <h1>Trainer Dashboard</h1>
+    <p>Overview of your training activities</p>
+  </header>
+
+  <!-- Stats -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <i data-lucide="users"></i>
+      </div>
+      <p class="stat-label">Active Members</p>
+      <h2 class="stat-value">24</h2>
+      <span class="stat-positive">+3 this month</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <i data-lucide="calendar"></i>
+      </div>
+      <p class="stat-label">Sessions This Week</p>
+      <h2 class="stat-value">18</h2>
+      <span class="stat-positive">+5 from last week</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon purple">
+        <i data-lucide="trending-up"></i>
+      </div>
+      <p class="stat-label">Avg. Member Progress</p>
+      <h2 class="stat-value">82%</h2>
+      <span class="stat-positive">+12% improvement</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon yellow">
+        <i data-lucide="star"></i>
+      </div>
+      <p class="stat-label">Average Rating</p>
+      <h2 class="stat-value">4.9</h2>
+      <span class="stat-positive">156 reviews</span>
+    </div>
+  </section>
+
+  <!-- Lower cards -->
+  <section class="lower-grid">
+    <!-- Upcoming Sessions -->
+    <div class="panel">
+      <h3 class="panel-title">Upcoming Sessions</h3>
+
+      <div class="session-item">
+        <div class="session-left">
+          <p class="session-name">John Doe</p>
+          <p class="session-sub">Strength Training</p>
+        </div>
+        <p class="session-time">Today, 10:00 AM</p>
+      </div>
+
+      <div class="session-item">
+        <div class="session-left">
+          <p class="session-name">Jane Smith</p>
+          <p class="session-sub">HIIT</p>
+        </div>
+        <p class="session-time">Today, 2:00 PM</p>
+      </div>
+
+      <div class="session-item">
+        <div class="session-left">
+          <p class="session-name">Mike Johnson</p>
+          <p class="session-sub">Cardio</p>
+        </div>
+        <p class="session-time">Tomorrow, 9:00 AM</p>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="panel">
+      <h3 class="panel-title">Recent Activity</h3>
+
+      <div class="activity-item">
+        <span class="dot"></span>
+        <div class="activity-text">
+          <p class="activity-main">Created workout plan for John Doe</p>
+          <p class="activity-sub">2 hours ago</p>
+        </div>
+      </div>
+
+      <div class="activity-item">
+        <span class="dot"></span>
+        <div class="activity-text">
+          <p class="activity-main">Updated nutrition plan for Jane Smith</p>
+          <p class="activity-sub">5 hours ago</p>
+        </div>
+      </div>
+
+      <div class="activity-item">
+        <span class="dot"></span>
+        <div class="activity-text">
+          <p class="activity-main">Completed session with Mike Johnson</p>
+          <p class="activity-sub">Yesterday</p>
+        </div>
+      </div>
+
+      <div class="activity-item">
+        <span class="dot"></span>
+        <div class="activity-text">
+          <p class="activity-main">Added new member: Sarah Williams</p>
+          <p class="activity-sub">2 days ago</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

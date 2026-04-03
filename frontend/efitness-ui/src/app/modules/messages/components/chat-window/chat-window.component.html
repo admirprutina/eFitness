@@ -1,0 +1,111 @@
+<section class="messages-right">
+  <div class="chat-header">
+    <div class="chat-user">
+      <div class="avatar big"></div>
+
+      <div style="min-width: 0;">
+        <div class="chat-name">
+          {{ selectedChat?.peerFullName || conversation?.peerFullName || 'Conversation' }}
+        </div>
+
+        <div class="chat-role">
+          {{ selectedChat?.peerRole || conversation?.peerRole || '' }}
+        </div>
+      </div>
+    </div>
+
+    <div class="more-wrap">
+      <button class="more-btn" type="button" (click)="toggleMenu($event)">⋮</button>
+
+      <div class="menu" *ngIf="menuOpen">
+        <button
+          type="button"
+          class="menu-item danger"
+          (click)="openClearDialog($event)"
+          [disabled]="!chatHasIds()"
+        >
+          Clear conversation
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-body" #scrollBody>
+    <ng-container *ngIf="peerUserId; else noConversation">
+
+      <div class="empty-state" *ngIf="loadingHistory">
+        Loading messages...
+      </div>
+
+      <ng-container *ngIf="!loadingHistory">
+        <ng-container *ngIf="messages.length > 0; else emptyChat">
+          <div
+            class="msg"
+            *ngFor="let m of messages"
+            [ngClass]="isMine(m) ? 'msg-right' : 'msg-left'"
+          >
+            <div class="bubble" [ngClass]="isMine(m) ? 'bubble-blue' : 'bubble-gray'">
+              {{ m.text }}
+            </div>
+            <div class="msg-time">{{ formatTime(m.sentAt) }}</div>
+          </div>
+
+          <div class="msg msg-left typing-msg" *ngIf="isPeerTyping">
+            <div class="bubble bubble-gray typing-bubble">
+              {{ peerName }} is typing...
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+
+    </ng-container>
+
+    <ng-template #noConversation>
+      <div class="empty-state">
+        Select a conversation to start chatting.
+      </div>
+    </ng-template>
+
+    <ng-template #emptyChat>
+      <div class="empty-state">
+        No messages yet. Say hi.
+      </div>
+
+      <div class="msg msg-left typing-msg" *ngIf="isPeerTyping">
+        <div class="bubble bubble-gray typing-bubble">
+          {{ peerName }} is typing...
+        </div>
+      </div>
+    </ng-template>
+  </div>
+
+  <div class="composer">
+    <input
+      #msgInput
+      class="composer-input"
+      placeholder="Type your message..."
+      [disabled]="!canSend()"
+      [value]="draftText"
+      (input)="draftText = ($any($event.target).value); onDraftInput()"
+      (keydown.enter)="$event.preventDefault(); send()"
+    />
+
+    <button
+      class="btn btn-secondary btn-sm send-btn"
+      type="button"
+      (mousedown)="$event.preventDefault()"
+      [disabled]="!canSend() || !draftText.trim()"
+      (click)="send()"
+    >
+      Send
+    </button>
+  </div>
+</section>
+
+<app-confirmation-dialog
+  [isOpen]="isClearDialogOpen"
+  [data]="clearDialogData"
+  (confirm)="confirmClearConversation()"
+  (cancel)="closeClearDialog()"
+>
+</app-confirmation-dialog>

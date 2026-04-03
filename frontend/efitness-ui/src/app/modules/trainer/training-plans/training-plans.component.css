@@ -1,0 +1,265 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  color: #6b7280;
+}
+
+.header-btn {
+  min-width: 170px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  overflow: visible;
+}
+
+.card__toolbar {
+  padding: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr 1fr 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.filters .input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+}
+
+.filters app-custom-select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.filters ::ng-deep .custom-select {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.filters ::ng-deep .custom-select__trigger {
+  width: 100% !important;
+  min-height: 44px;
+  justify-content: space-between;
+}
+
+.filters ::ng-deep .custom-select__arrow {
+  margin-left: auto;
+}
+
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  outline: none;
+  font: inherit;
+  background: #fff;
+}
+
+.input::placeholder {
+  color: #9ca3af;
+}
+
+.input:focus {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.paging {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.paging-left {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.paging-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.page-indicator {
+  min-width: 90px;
+  text-align: center;
+  color: #374151;
+  font-weight: 600;
+}
+
+.muted {
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+th {
+  background: #fafafa;
+  font-size: 0.85rem;
+  color: #374151;
+  text-align: left;
+}
+
+td {
+  color: #111827;
+  vertical-align: top;
+}
+
+.right {
+  text-align: right;
+}
+
+.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.sort {
+  margin-left: 6px;
+  color: #6b7280;
+  font-size: 0.8rem;
+}
+
+.name-cell {
+  min-width: 220px;
+}
+
+.name-main {
+  font-weight: 700;
+  color: #111827;
+}
+
+.name-sub {
+  margin-top: 4px;
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.actions-cell {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.actions-cell .btn {
+  min-width: 92px;
+}
+
+.empty {
+  text-align: center;
+  color: #6b7280;
+  padding: 24px;
+}
+
+.empty-block {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.empty-text {
+  color: #6b7280;
+}
+
+.btn-inline {
+  min-width: auto;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+}
+
+@media (max-width: 900px) {
+  .page__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .paging {
+    align-items: flex-start;
+  }
+
+  .paging-right {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .filters {
+  grid-template-columns: 1fr;
+}
+
+.filters .input {
+  width: 100%;
+  min-width: 0;
+}
+
+.filters app-custom-select,
+.filters ::ng-deep .custom-select,
+.filters ::ng-deep .custom-select__trigger {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+  .actions-cell {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions-cell .btn {
+    width: 100%;
+  }
+}

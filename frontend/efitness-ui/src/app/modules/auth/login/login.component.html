@@ -1,0 +1,112 @@
+<div class="page">
+  <div class="container">
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <span class="title">eFitness</span>
+      </div>
+
+      <div class="actions">
+        <a routerLink="/auth/login" class="btn primary">Login</a>
+        <a routerLink="/auth/register" class="btn">Register</a>
+      </div>
+    </header>
+
+    <section class="auth">
+
+      <div class="auth-left">
+        <h1>Welcome back.</h1>
+        <p>
+          Log in to access your training plans, nutrition tracking and progress dashboard.
+        </p>
+
+        <div class="hero-right">
+          <div class="role-card">
+            <h3>💪 Members</h3>
+            <p>View plans, track workouts and progress.</p>
+          </div>
+
+          <div class="role-card">
+            <h3>🏋️‍♂️ Trainers</h3>
+            <p>Manage clients, plans and communication.</p>
+          </div>
+
+          <div class="role-card">
+            <h3>🛠️ Admins</h3>
+            <p>Control users, memberships and system settings.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-right">
+        <h2>Sign In</h2>
+        <p class="muted">Enter your credentials to continue.</p>
+
+        <div class="backend-error" *ngIf="backendError">
+          {{ backendError }}
+        </div>
+
+        <form class="form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="Enter your email"
+              autocomplete="email"
+            />
+            <small class="error" *ngIf="submitted && email.invalid">
+              <span *ngIf="email.errors?.['required']">Email is required.</span>
+              <span *ngIf="email.errors?.['email']">Invalid email format.</span>
+            </small>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+
+            <div class="input-wrap">
+              <input
+                id="password"
+                [type]="showPassword ? 'text' : 'password'"
+                formControlName="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+              />
+              <button type="button" class="toggle-password" (click)="showPassword = !showPassword">
+                {{ showPassword ? '👁️' : '🙈' }}
+              </button>
+            </div>
+
+            <small class="error" *ngIf="submitted && password.invalid">
+              Password is required.
+            </small>
+          </div>
+
+          <div class="captcha-box" *ngIf="showRecaptcha">
+            <div class="captcha-inner">
+              <app-recaptcha (tokenChange)="onRecaptchaToken($event)"></app-recaptcha>
+            </div>
+
+            <small class="error" *ngIf="submitted && !recaptchaToken">
+              Please complete the reCAPTCHA.
+            </small>
+          </div>
+
+          <button class="btn primary big" type="submit" [disabled]="isSubmitting">
+            {{ isSubmitting ? 'Signing in...' : 'Login' }}
+          </button>
+
+          <div class="divider"><span>or</span></div>
+
+          <a routerLink="/auth/register" class="btn big">
+            Don’t have an account? Register
+          </a>
+        </form>
+      </div>
+
+    </section>
+  </div>
+</div>

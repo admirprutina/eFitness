@@ -1,0 +1,109 @@
+<div class="page">
+  <div class="page__header">
+    <div class="header-left">
+      <div class="header-text">
+        <h1 class="title">Trainer Members</h1>
+        <p class="subtitle">Manage members assigned to this trainer.</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button
+        class="btn btn-outline btn-md"
+        type="button"
+        (click)="goBack()"
+        [disabled]="busy"
+      >
+        Back
+      </button>
+
+      <button
+        class="btn btn-secondary btn-md"
+        type="button"
+        (click)="toggleAdd()"
+        [disabled]="busy"
+      >
+        {{ isAddMode ? 'Cancel' : 'Add Member' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__toolbar" *ngIf="isAddMode">
+      <div class="filters">
+        <div class="member-select-wrap">
+          <app-custom-select
+            [options]="availableMemberOptions"
+            [value]="selectedMemberId"
+            (valueChange)="selectedMemberId = $event"
+          >
+          </app-custom-select>
+        </div>
+
+        <button
+          class="btn btn-success btn-md"
+          type="button"
+          (click)="addMember()"
+          [disabled]="!selectedMemberId || adding || availableMemberOptions.length === 0"
+        >
+          {{ adding ? 'Adding...' : 'Add' }}
+        </button>
+      </div>
+
+      <div class="hint" *ngIf="availableMemberOptions.length === 0">
+        No available members for assignment.
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Assigned At</th>
+            <th class="actions-head">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngIf="loading">
+            <td colspan="5" class="empty">Loading members...</td>
+          </tr>
+
+          <tr *ngIf="!loading && members.length === 0">
+            <td colspan="5" class="empty">No members assigned.</td>
+          </tr>
+
+          <tr *ngFor="let m of members">
+            <td>{{ m.memberFullName }}</td>
+            <td>{{ m.email }}</td>
+            <td>{{ m.status }}</td>
+            <td>{{ m.assignedAt | date:'short' }}</td>
+            <td>
+              <div class="actions-cell">
+                <button
+                  class="btn btn-danger btn-sm"
+                  type="button"
+                  (click)="openRemoveDialog(m)"
+                  [disabled]="busy"
+                >
+                  {{ removingId === m.assignmentId ? 'Removing...' : 'Remove' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<app-confirmation-dialog
+  [isOpen]="isDeleteDialogOpen"
+  [data]="deleteDialogData"
+  (confirm)="confirmRemove()"
+  (cancel)="closeRemoveDialog()"
+>
+</app-confirmation-dialog>

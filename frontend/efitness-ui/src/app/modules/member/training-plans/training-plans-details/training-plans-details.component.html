@@ -1,0 +1,98 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="title">Training Plan Details</h1>
+      <p class="subtitle">Review your assigned training plan and session schedule.</p>
+    </div>
+
+    <button
+      type="button"
+      class="btn btn-secondary btn-md"
+      (click)="goBack()"
+      [disabled]="loading"
+    >
+      Back
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="content">
+      <div *ngIf="loading" class="empty">Loading training plan details...</div>
+
+      <div *ngIf="!loading && loadError" class="empty">
+        <div class="empty-block">
+          <div class="empty-text">{{ loadError }}</div>
+
+          <button
+            type="button"
+            class="btn btn-outline btn-inline"
+            (click)="retry()"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+
+      <ng-container *ngIf="!loading && !loadError && item">
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-label">Trainer Name</div>
+            <div class="summary-value">{{ item.trainerName }}</div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-label">Training Plan Name</div>
+            <div class="summary-value">{{ item.name }}</div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-label">Duration Days</div>
+            <div class="summary-value">{{ item.durationDays }} days</div>
+          </div>
+        </div>
+
+        <div class="description-card">
+          <div class="section-title">Description</div>
+          <div class="description-text">
+            {{ item.description || 'No description available.' }}
+          </div>
+        </div>
+
+        <div class="sessions-section">
+          <div class="section-title">Training Sessions</div>
+
+          <div *ngIf="item.sessions.length === 0" class="empty sessions-empty">
+            No sessions found for this training plan.
+          </div>
+
+          <div class="sessions-list" *ngIf="item.sessions.length > 0">
+            <div
+              class="session-card"
+              *ngFor="let session of item.sessions; trackBy: trackBySessionId"
+            >
+              <div class="session-card__top">
+                <div>
+                  <div class="session-day">Day {{ session.dayOrder }}</div>
+                  <div class="session-name">{{ session.name }}</div>
+                </div>
+
+                <div class="session-duration">
+                  {{ session.defaultDurationMinutes }} min
+                </div>
+              </div>
+
+              <div class="session-description">
+                {{ session.description }}
+              </div>
+
+              <div class="session-notes" *ngIf="session.notes">
+                <span class="notes-label">Notes:</span>
+                <span>{{ session.notes }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,48 @@
+<div class="dashboard-container">
+  <div class="dashboard-header">
+    <h1>Dashboard</h1>
+    <p class="subtitle">Welcome back! Here's your fitness overview</p>
+  </div>
+
+  <div class="stats-grid">
+    <div *ngFor="let stat of stats" class="stat-card">
+      <div class="stat-card-header">
+        <div class="icon-container" [ngClass]="'icon-' + stat.color">
+          <lucide-angular [img]="stat.icon" class="icon" />
+        </div>
+        <span class="stat-change">{{ stat.change }}</span>
+      </div>
+      <p class="stat-title">{{ stat.title }}</p>
+      <p class="stat-value">{{ stat.value }}</p>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div class="card">
+      <h3 class="card-title">Recent Workouts</h3>
+      <div class="workout-list">
+        <div *ngFor="let workout of recentWorkouts" class="workout-item">
+          <div>
+            <p class="workout-name">{{ workout.name }}</p>
+            <p class="workout-date">{{ workout.date }}</p>
+          </div>
+          <span class="workout-duration">{{ workout.duration }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+    <h3 class="card-title">Weekly Progress</h3>
+    <div class="progress-list">
+      <div *ngFor="let day of weeklyProgress" class="progress-item">
+        <div class="progress-header">
+          <span class="day-label">{{ day.day }}</span>
+          <span class="progress-value">{{ day.progress }}</span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar" [ngStyle]="{ 'width.%': day.progress }"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>

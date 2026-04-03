@@ -1,0 +1,129 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="title">Training Plans</h1>
+      <p class="subtitle">View your assigned training plans and open plan details.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__toolbar">
+      <div class="filters">
+        <input
+          class="input"
+          type="text"
+          placeholder="Search by training plan name..."
+          [(ngModel)]="search"
+          (input)="onFiltersChanged()"
+        />
+
+        <button
+          type="button"
+          class="btn btn-outline btn-md"
+          (click)="clearFilters()"
+          [disabled]="busy"
+        >
+          Reset
+        </button>
+      </div>
+
+      <div class="paging">
+        <div class="paging-left">
+          <span class="muted">Total:</span>
+          <strong class="paging-total">{{ total }}</strong>
+        </div>
+
+        <div class="paging-right">
+          <app-custom-select
+            label="Page size"
+            [options]="pageSizeOptions"
+            [value]="pageSize"
+            [disabled]="busy"
+            (valueChange)="pageSize = $event; changePageSize()"
+          >
+          </app-custom-select>
+
+          <button
+            class="btn btn-secondary btn-md"
+            type="button"
+            (click)="prevPage()"
+            [disabled]="busy || page <= 1"
+          >
+            Prev
+          </button>
+
+          <div class="page-indicator">
+            {{ page }} / {{ totalPages }}
+          </div>
+
+          <button
+            class="btn btn-secondary btn-md"
+            type="button"
+            (click)="nextPage()"
+            [disabled]="busy || page >= totalPages"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div *ngIf="loading" class="empty">Loading training plans...</div>
+
+      <div *ngIf="!loading && loadError" class="empty">
+        <div class="empty-block">
+          <div class="empty-text">{{ loadError }}</div>
+
+          <button
+            type="button"
+            class="btn btn-outline btn-inline"
+            (click)="retry()"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="!loading && !loadError && items.length === 0" class="empty">
+        No training plans found.
+      </div>
+
+      <div *ngIf="!loading && !loadError && items.length > 0" class="plans-grid">
+        <div class="plan-card" *ngFor="let item of items">
+          <div class="plan-card__body">
+            <div class="plan-card__title">{{ item.name }}</div>
+
+            <div class="plan-card__meta">
+              <div class="meta-row">
+                <span class="meta-label">Trainer</span>
+                <span class="meta-value">{{ item.trainerName }}</span>
+              </div>
+
+              <div class="meta-row">
+                <span class="meta-label">Duration</span>
+                <span class="meta-value">{{ item.durationDays }} days</span>
+              </div>
+
+              <div class="meta-row">
+                <span class="meta-label">Sessions</span>
+                <span class="meta-value">{{ item.sessionsCount }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="plan-card__footer">
+            <button
+              type="button"
+              class="btn btn-secondary btn-md"
+              (click)="openDetails(item.trainingPlanId)"
+              [disabled]="busy"
+            >
+              View Details
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

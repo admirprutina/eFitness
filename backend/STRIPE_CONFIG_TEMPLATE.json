@@ -1,0 +1,11 @@
+{
+  "Stripe": {
+    "SecretKey": "YOUR_STRIPE_SECRET_KEY",
+    "PublishableKey": "pk_test_51Sc4sjELDzZB9JiyxMNkxeZ2suwvX6PS02IUTmwSr9BIuOffWrb0CecJFkCubAxjG0CZV8NLmWq4lLzhVaXqaSCL00bEjtFovQ",
+    "WebhookSecret": "whsec_YOUR_WEBHOOK_SECRET_HERE"
+  },
+  "StripeCheckout": {
+    "SuccessUrl": "https://yourdomain.com/api/subscriptions/success?session_id={CHECKOUT_SESSION_ID}",
+    "CancelUrl": "https://yourdomain.com/api/subscriptions/cancel"
+  }
+}

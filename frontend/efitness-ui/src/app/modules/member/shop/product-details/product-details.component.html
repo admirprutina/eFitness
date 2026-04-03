@@ -1,0 +1,136 @@
+<div class="page">
+  <div class="page__header">
+    <div class="header-left">
+      <div class="header-text">
+        <h1 class="title">{{ product?.name ?? 'Product details' }}</h1>
+        <p class="subtitle">View product information and availability.</p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button
+        type="button"
+        class="btn btn-outline btn-sm"
+        (click)="back()"
+        [disabled]="loading"
+      >
+        Back
+      </button>
+
+      <span
+        *ngIf="product"
+        class="badge"
+        [class.badge--ok]="inStock"
+        [class.badge--bad]="!inStock"
+      >
+        {{ inStock ? 'In stock' : 'Out of stock' }}
+      </span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__body">
+      <div *ngIf="loading" class="empty">Loading product...</div>
+
+      <div *ngIf="!loading && error" class="empty">
+        <div class="empty-block">
+          <div class="empty-text">{{ error }}</div>
+          <button type="button" class="btn btn-outline btn-inline" (click)="retry()">
+            Retry
+          </button>
+        </div>
+      </div>
+
+      <div class="gallery" *ngIf="!loading && !error && product && images.length > 0">
+        <div class="gallery-main" (click)="openZoom()" title="Zoom">
+          <img
+            class="main-img"
+            [src]="imageUrl(selectedImage?.relativePath || primaryImage?.relativePath || images[0].relativePath)"
+            [alt]="product.name"
+          />
+        </div>
+
+        <div class="gallery-thumbs" *ngIf="images.length > 1">
+          <button
+            type="button"
+            class="thumb"
+            *ngFor="let img of images"
+            (click)="selectImage(img)"
+            [class.thumb--active]="img.productImageId === selectedImage?.productImageId"
+            title="Select"
+          >
+            <img class="thumb-img" [src]="imageUrl(img.relativePath)" [alt]="img.fileName" />
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="!loading && !error && product" class="content">
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="label">Price</div>
+            <div class="value value--price">
+              {{ product.price | number:'1.2-2' }} KM
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="label">Stock</div>
+            <div class="value">
+              <span class="qty" [class.qty--zero]="(product.quantity ?? 0) === 0">
+                {{ product.quantity ?? 0 }}
+              </span>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="label">Category</div>
+            <div class="value">{{ product.categoryName ?? '-' }}</div>
+          </div>
+        </div>
+
+        <div class="desc">
+          <div class="desc-title">Description</div>
+          <div class="desc-text">
+            {{ (product.description ?? '').trim() || 'No description provided.' }}
+          </div>
+        </div>
+
+        <div class="add-to-cart-section">
+          <div class="qty-row" *ngIf="inStock">
+            <span class="qty-label">Qty</span>
+            <fieldset class="qty-controls">
+              <button type="button" class="qty-btn" (click)="quantity = quantity > 1 ? quantity - 1 : 1">−</button>
+              <span class="qty-val">{{ quantity }}</span>
+              <button type="button" class="qty-btn" (click)="quantity = quantity < product.quantity ? quantity + 1 : quantity">+</button>
+            </fieldset>
+          </div>
+
+          <button
+            type="button"
+            class="btn-add-cart"
+            [disabled]="!inStock || addingToCart"
+            (click)="addToCart()"
+          >
+            {{ !inStock ? 'Out of Stock' : addingToCart ? 'Adding…' : 'Add to Cart' }}
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="!loading && !error && product && images.length === 0" class="empty">
+        No images available for this product.
+      </div>
+    </div>
+  </div>
+
+  <div class="card" *ngIf="!loading && !error && product">
+    <div class="card__body">
+      <app-product-reviews [productId]="product.id"></app-product-reviews>
+    </div>
+  </div>
+
+  <app-image-zoom-modal
+    [isOpen]="isZoomOpen"
+    [imageUrl]="zoomImageUrl"
+    (closed)="closeZoom()"
+  ></app-image-zoom-modal>
+</div>

@@ -1,0 +1,142 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="title">My Meal Plans</h1>
+      <p class="subtitle">View your assigned meal plans and open plan details.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__toolbar">
+      <div class="filters">
+        <input
+          class="input"
+          type="text"
+          placeholder="Search by name or description..."
+          [(ngModel)]="search"
+          (input)="onSearchChanged()"
+        />
+
+        <select class="input select" [(ngModel)]="statusFilter" (change)="onFilterChanged()" [disabled]="busy">
+          <option value="">All statuses</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+
+        <input
+          class="input"
+          type="date"
+          [(ngModel)]="assignedFrom"
+          (change)="onFilterChanged()"
+          [disabled]="busy"
+          title="Assigned from date"
+        />
+
+        <select class="input select" [(ngModel)]="sortBy" (change)="onFilterChanged()" [disabled]="busy">
+          <option value="assignedAt">Assigned Date</option>
+          <option value="name">Name</option>
+          <option value="duration">Duration</option>
+          <option value="status">Status</option>
+        </select>
+
+        <button
+          type="button"
+          class="btn btn-outline btn-md sort-dir-btn"
+          (click)="toggleSortDir()"
+          [disabled]="busy"
+          [title]="sortDir === 'asc' ? 'Sort Ascending' : 'Sort Descending'"
+        >
+          {{ sortDir === 'asc' ? '▲' : '▼' }}
+        </button>
+
+        <button type="button" class="btn btn-outline btn-md" (click)="clearFilters()" [disabled]="busy">
+          Reset
+        </button>
+      </div>
+
+      <div class="paging">
+        <div class="paging-left">
+          <span class="muted">Total:</span>
+          <strong class="paging-total">{{ total }}</strong>
+        </div>
+
+        <div class="paging-right">
+          <app-custom-select
+            label="Page size"
+            [options]="pageSizeOptions"
+            [value]="pageSize"
+            [disabled]="busy"
+            (valueChange)="pageSize = $event; changePageSize()"
+          ></app-custom-select>
+
+          <button class="btn btn-secondary btn-md" type="button" (click)="prevPage()" [disabled]="busy || page <= 1">
+            Prev
+          </button>
+          <div class="page-indicator">{{ page }} / {{ totalPages }}</div>
+          <button class="btn btn-secondary btn-md" type="button" (click)="nextPage()" [disabled]="busy || page >= totalPages">
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div *ngIf="loading" class="empty">Loading meal plans...</div>
+
+      <div *ngIf="!loading && loadError" class="empty">
+        <div class="empty-block">
+          <div class="empty-text">{{ loadError }}</div>
+          <button type="button" class="btn btn-outline btn-inline" (click)="retry()">Retry</button>
+        </div>
+      </div>
+
+      <div *ngIf="!loading && !loadError && items.length === 0" class="empty">
+        No meal plans found.
+      </div>
+
+      <div *ngIf="!loading && !loadError && items.length > 0" class="plans-grid">
+        <div class="plan-card" *ngFor="let item of items">
+          <div class="plan-card__body">
+            <div class="plan-card__title-row">
+              <div class="plan-card__title">{{ item.name }}</div>
+              <span [class]="getStatusClass(item.status)">{{ item.status }}</span>
+            </div>
+
+            <p class="plan-card__desc">{{ item.description }}</p>
+
+            <div class="plan-card__meta">
+              <div class="meta-row">
+                <span class="meta-label">Duration</span>
+                <span class="meta-value">{{ item.durationDays }} days</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Meals</span>
+                <span class="meta-value">{{ item.mealsCount }}</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Assigned</span>
+                <span class="meta-value">{{ item.assignedAt | date: 'dd MMM yyyy' }}</span>
+              </div>
+            </div>
+
+            <div class="plan-card__notes" *ngIf="item.notes">
+              <span class="meta-label">Notes</span>
+              <p class="notes-text">{{ item.notes }}</p>
+            </div>
+          </div>
+
+          <div class="plan-card__footer">
+            <button
+              type="button"
+              class="btn btn-secondary btn-md"
+              (click)="openDetails(item.assignmentId)"
+              [disabled]="busy"
+            >
+              View Details
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

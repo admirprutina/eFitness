@@ -1,0 +1,121 @@
+<div class="checkout-page">
+  <div class="page-header">
+    <h1>Checkout</h1>
+  </div>
+
+  <div *ngIf="loading" class="state-box">Loading…</div>
+  <div *ngIf="error" class="state-box error">{{ error }}</div>
+
+  <div *ngIf="!loading && !error">
+    <!-- Step indicator -->
+    <div class="stepper" *ngIf="currentStep < 3">
+      <div class="step" [class.active]="currentStep >= 1" [class.done]="currentStep > 1">
+        <span class="step-num">1</span>
+        <span class="step-label">Review Cart</span>
+      </div>
+      <div class="step-line"></div>
+      <div class="step" [class.active]="currentStep >= 2" [class.done]="currentStep > 2">
+        <span class="step-num">2</span>
+        <span class="step-label">Payment</span>
+      </div>
+    </div>
+
+    <!-- Step 1: Review Cart -->
+    <div *ngIf="currentStep === 1 && cart">
+      <div class="step-card">
+        <h2>Review Your Order</h2>
+        <div class="order-items">
+          <div class="order-item" *ngFor="let item of cart.items">
+            <img *ngIf="item.imageUrl" [src]="imageUrl(item.imageUrl)" [alt]="item.productName" class="item-img" />
+            <div *ngIf="!item.imageUrl" class="item-img-placeholder"></div>
+            <div class="order-item-info">
+              <p class="item-name">{{ item.productName }}</p>
+              <p class="item-meta">Qty: {{ item.quantity }} × ${{ item.unitPrice | number:'1.2-2' }}</p>
+            </div>
+            <p class="item-subtotal">${{ item.subtotal | number:'1.2-2' }}</p>
+          </div>
+        </div>
+        <div class="order-total">
+          <span>Total</span>
+          <span>${{ cart.totalPrice | number:'1.2-2' }}</span>
+        </div>
+      </div>
+      <div class="step-actions">
+        <button class="btn-secondary" (click)="backToCart()">Back to Cart</button>
+        <button class="btn-primary" (click)="nextStep()">Continue to Payment</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Payment -->
+    <div *ngIf="currentStep === 2">
+      <div class="step-card">
+        <h2>Payment Method</h2>
+
+        <div class="payment-options">
+          <label class="payment-option" [class.selected]="paymentMethod === 'credit_card'">
+            <input type="radio" name="paymentMethod" value="credit_card" [(ngModel)]="paymentMethod" />
+            <div class="payment-option-content">
+              <span class="payment-icon">💳</span>
+              <div>
+                <p class="payment-name">Credit Card</p>
+                <p class="payment-desc">Pay securely with your credit card</p>
+              </div>
+            </div>
+          </label>
+
+          <label class="payment-option" [class.selected]="paymentMethod === 'paypal'">
+            <input type="radio" name="paymentMethod" value="paypal" [(ngModel)]="paymentMethod" />
+            <div class="payment-option-content">
+              <span class="payment-icon">🅿️</span>
+              <div>
+                <p class="payment-name">PayPal</p>
+                <p class="payment-desc">Pay with your PayPal account</p>
+              </div>
+            </div>
+          </label>
+
+          <label class="payment-option" [class.selected]="paymentMethod === 'cash'">
+            <input type="radio" name="paymentMethod" value="cash" [(ngModel)]="paymentMethod" />
+            <div class="payment-option-content">
+              <span class="payment-icon">💵</span>
+              <div>
+                <p class="payment-name">Cash on Delivery</p>
+                <p class="payment-desc">Pay when your order arrives</p>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <div class="notes-field">
+          <label for="notes">Order Notes (optional)</label>
+          <textarea id="notes" [(ngModel)]="notes" rows="3" placeholder="Any special instructions…"></textarea>
+        </div>
+
+        <div class="order-total" *ngIf="cart">
+          <span>Total to Pay</span>
+          <span>${{ cart.totalPrice | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <div class="step-actions">
+        <button class="btn-secondary" (click)="prevStep()">Back</button>
+        <button class="btn-primary" (click)="placeOrder()" [disabled]="isPlacingOrder">
+          {{ isPlacingOrder ? 'Placing Order…' : 'Place Order' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3: Confirmation -->
+    <div *ngIf="currentStep === 3" class="confirmation">
+      <div class="confirmation-icon">✅</div>
+      <h2>Order Placed Successfully!</h2>
+      <p class="confirmation-id">Order <strong>#{{ confirmedOrderId }}</strong></p>
+      <p class="confirmation-total">Total: <strong>${{ confirmedTotal | number:'1.2-2' }}</strong></p>
+      <p class="confirmation-msg">Thank you for your order. You will receive a confirmation email shortly.</p>
+      <div class="confirmation-actions">
+        <button class="btn-primary" (click)="viewOrders()">View My Orders</button>
+        <button class="btn-secondary" (click)="continueShopping()">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,146 @@
+<div class="space-y-6">
+  <div>
+    <h1 class="text-gray-900 mb-2">Membership & Subscriptions</h1>
+    <p class="text-gray-600">Manage your membership plan</p>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+    <h3 class="text-gray-900 mb-4">Current Plan</h3>
+
+    <div *ngIf="loading" class="text-center py-8">
+      <p class="text-gray-600">Loading...</p>
+    </div>
+
+    <div *ngIf="error && !loading" class="text-center py-8">
+      <p class="text-red-600">{{ error }}</p>
+    </div>
+
+    <div *ngIf="!loading && !error && !currentPlan" class="text-center py-8">
+      <p class="text-gray-600 mb-4">You don't have an active subscription.</p>
+      <p class="text-sm text-gray-500">Select a plan below to get started.</p>
+    </div>
+
+    <div *ngIf="currentPlan">
+      <div class="flex items-start justify-between mb-6">
+        <div>
+          <p class="text-gray-900 mb-1">{{ currentPlan.name }}</p>
+          <p class="text-gray-600 mb-3">${{ currentPlan.price }}/month</p>
+          <div class="flex items-center gap-2 text-sm text-gray-600 mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+              <line x1="16" x2="16" y1="2" y2="6"/>
+              <line x1="8" x2="8" y1="2" y2="6"/>
+              <line x1="3" x2="21" y1="10" y2="10"/>
+            </svg>
+            <span>Started: {{ formatDate(currentPlan.startDate) }}</span>
+          </div>
+          <div class="flex items-center gap-2 text-sm text-gray-600 mb-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+              <line x1="16" x2="16" y1="2" y2="6"/>
+              <line x1="8" x2="8" y1="2" y2="6"/>
+              <line x1="3" x2="21" y1="10" y2="10"/>
+            </svg>
+            <span>{{ currentPlan.status === 'active' ? 'Renews' : 'Ended' }}: {{ formatDate(currentPlan.renewalDate) }}</span>
+          </div>
+          <div *ngIf="currentPlan.status === 'active'" class="text-sm text-blue-600">
+            {{ getDaysRemaining() }} day(s) remaining
+          </div>
+          <div *ngIf="currentPlan.status === 'expired'" class="text-sm text-orange-600">
+            Your subscription has expired. Select a plan below to renew.
+          </div>
+        </div>
+        <span [class]="getStatusClass()">
+          {{ currentPlan.status }}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <button
+          *ngIf="currentPlan.status === 'active'"
+          class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          [disabled]="isProcessing"
+          (click)="onChangePlan()">
+          Change Plan
+        </button>
+        <button
+          *ngIf="currentPlan.status === 'active'"
+          class="px-6 py-3 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          [disabled]="isProcessing"
+          (click)="onCancelSubscription()">
+          Cancel Subscription
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h3 class="text-gray-900 mb-4">Available Plans</h3>
+
+    <div *ngIf="loading" class="text-center py-8">
+      <p class="text-gray-600">Loading plans...</p>
+    </div>
+
+    <div *ngIf="!loading && plans.length === 0" class="text-center py-8">
+      <p class="text-gray-600">No membership plans available at the moment.</p>
+    </div>
+
+    <div *ngIf="!loading && plans.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div
+        *ngFor="let plan of plans"
+        [class]="'bg-white rounded-xl shadow-sm border overflow-hidden ' + (plan.popular ? 'border-blue-500 ring-2 ring-blue-500' : 'border-gray-100')">
+
+        <div *ngIf="plan.popular" class="bg-blue-600 text-white text-center py-2 text-sm">
+          Most Popular
+        </div>
+
+        <div class="p-6">
+          <h4 class="text-gray-900 mb-2">{{ plan.name }}</h4>
+          <div class="mb-6">
+            <span class="text-gray-900">${{ plan.price }}</span>
+            <span class="text-gray-600">/{{ plan.period }}</span>
+          </div>
+
+          <ul class="space-y-3 mb-6">
+            <li *ngFor="let feature of plan.features" class="flex items-start gap-2 text-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-green-600 mt-0.5 flex-shrink-0">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              <span class="text-gray-600">{{ feature }}</span>
+            </li>
+          </ul>
+
+          <button
+            [class]="'w-full py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ' + (isCurrentPlan(plan.name) ? 'bg-gray-100 text-gray-600' : 'bg-blue-600 text-white hover:bg-blue-700')"
+            [disabled]="isCurrentPlan(plan.name) || isProcessing"
+            (click)="onSelectPlan(plan)">
+            <ng-container *ngIf="isCurrentPlan(plan.name)">Current Plan</ng-container>
+            <ng-container *ngIf="!isCurrentPlan(plan.name) && !isProcessing">
+              {{ currentPlan?.status === 'expired' && currentPlan?.name === plan.name ? 'Renew' : 'Select Plan' }}
+            </ng-container>
+            <ng-container *ngIf="!isCurrentPlan(plan.name) && isProcessing">Processing...</ng-container>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+    <h3 class="text-gray-900 mb-4">Payment Method</h3>
+    <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
+      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-8 h-8 text-gray-600">
+        <rect width="20" height="14" x="2" y="5" rx="2"/>
+        <line x1="2" x2="22" y1="10" y2="10"/>
+      </svg>
+      <div class="flex-1">
+        <p class="text-gray-900">•••• •••• •••• 4242</p>
+        <p class="text-sm text-gray-600">Expires 12/25</p>
+      </div>
+      <button 
+        class="px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+        (click)="onUpdatePayment()">
+        Update
+      </button>
+    </div>
+  </div>
+</div>

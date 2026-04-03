@@ -1,0 +1,120 @@
+<section class="messages-left">
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button
+      class="tab"
+      [class.active]="activeTab === 'conversations'"
+      (click)="setTab('conversations')"
+      type="button"
+    >
+      Conversations
+    </button>
+
+    <button
+      class="tab"
+      [class.active]="activeTab === 'contacts'"
+      (click)="setTab('contacts')"
+      type="button"
+    >
+      Contacts
+    </button>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="messages-search">
+    <div class="search-wrapper">
+      <i data-lucide="search" class="search-icon"></i>
+      <input
+        class="search-input"
+        [placeholder]="activeTab === 'conversations' ? 'Search conversations...' : 'Search contacts...'"
+        [value]="searchTerm"
+        (input)="searchTerm = ($any($event.target).value)"
+      />
+    </div>
+  </div>
+
+  <div class="conversation-list">
+
+    <!-- CONVERSATIONS TAB -->
+    <ng-container *ngIf="activeTab === 'conversations'">
+      <div class="empty-state" *ngIf="loadingConversations">
+        Loading conversations...
+      </div>
+
+      <div
+        class="empty-state"
+        *ngIf="!loadingConversations && filteredConversations.length === 0"
+      >
+        No conversations found.
+      </div>
+
+      <div
+        class="conversation"
+        *ngFor="let c of filteredConversations"
+        [class.active]="isActiveByPeerUserId(c.peerUserId)"
+        (click)="onSelectConversation(c)"
+        role="button"
+        tabindex="0"
+      >
+        <div class="avatar"></div>
+
+        <div class="conversation-body">
+          <div class="row">
+            <div class="name">{{ c.peerFullName }}</div>
+
+            <div class="meta">
+              <div class="badge" *ngIf="(c.unreadCount ?? 0) > 0">
+                {{ (c.unreadCount ?? 0) > 99 ? '99+' : c.unreadCount }}
+              </div>
+              <div class="time">{{ formatTime(c.lastMessageAt) }}</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="preview">{{ c.lastMessage }}</div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- CONTACTS TAB -->
+    <ng-container *ngIf="activeTab === 'contacts'">
+      <div class="empty-state" *ngIf="loadingContacts">
+        Loading contacts...
+      </div>
+
+      <div
+        class="empty-state"
+        *ngIf="!loadingContacts && filteredContacts.length === 0"
+      >
+        No contacts found.
+      </div>
+
+      <div
+        class="conversation"
+        *ngFor="let c of filteredContacts"
+        [class.active]="isActiveByPeerUserId(c.peerUserId)"
+        (click)="onSelectContact(c)"
+        role="button"
+        tabindex="0"
+      >
+        <div class="avatar"></div>
+
+        <div class="conversation-body">
+          <div class="row">
+            <div class="name">{{ c.peerFullName }}</div>
+            <div class="time"></div>
+          </div>
+
+          <div class="row">
+            <div class="preview">
+              {{ c.peerRole === 'Trainer' ? 'Trainer' : 'Member' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+  </div>
+</section>

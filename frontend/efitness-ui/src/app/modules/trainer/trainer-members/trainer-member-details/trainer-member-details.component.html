@@ -1,0 +1,91 @@
+<div class="page">
+  <div class="page__header">
+    <div class="header-left">
+      <div class="header-text">
+        <h1 class="title">
+          {{ item?.memberFullName || 'Member Details' }}
+        </h1>
+        <p class="subtitle">
+          Review fitness details for your assigned member.
+        </p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        (click)="goBack()"
+      >
+        Back to Members
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="card">
+    <div class="empty">Loading member details...</div>
+  </div>
+
+  <div *ngIf="!loading && !item" class="card">
+    <div class="empty">Member details could not be loaded.</div>
+  </div>
+
+  <ng-container *ngIf="!loading && item">
+    <div class="card">
+      <div class="card__toolbar">
+        <div class="section-title">Member Overview</div>
+      </div>
+
+      <div class="card__body card__body--padded">
+        <div class="details-grid">
+          <div class="detail-box detail-box--highlight">
+            <span class="detail-box__label">Full Name</span>
+            <span class="detail-box__value">{{ item.memberFullName }}</span>
+          </div>
+
+          <div class="detail-box">
+            <span class="detail-box__label">Height</span>
+            <span class="detail-box__value">
+              {{ formatNumber(item.height) }}
+            </span>
+          </div>
+
+          <div class="detail-box">
+            <span class="detail-box__label">Weight</span>
+            <span class="detail-box__value">
+              {{ formatNumber(item.weight) }}
+            </span>
+          </div>
+
+          <div class="detail-box detail-box--wide">
+            <span class="detail-box__label">Training Goal</span>
+            <span class="detail-box__value">
+              {{ item.trainingGoal }}
+            </span>
+          </div>
+
+          <div class="detail-box detail-box--wide">
+            <span class="detail-box__label">Fitness Preference</span>
+            <span class="detail-box__value">
+              {{ item.fitnessPreference || '-' }}
+            </span>
+          </div>
+
+          <div class="detail-box">
+            <span class="detail-box__label">Joined At</span>
+            <span class="detail-box__value">
+              {{ formatDate(item.joinedAt) }}
+            </span>
+          </div>
+
+          <div class="detail-box">
+            <span class="detail-box__label">Assigned At</span>
+            <span class="detail-box__value">
+              {{ formatDate(item.assignedAt) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

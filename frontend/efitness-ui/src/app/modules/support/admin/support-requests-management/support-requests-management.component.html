@@ -1,0 +1,195 @@
+<div class="page">
+  <div class="page__header">
+    <div class="header-left">
+      <div class="header-text">
+        <h1 class="title">Support Requests Management</h1>
+        <p class="subtitle">
+          Review, filter, and manage all support requests.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card filters-card">
+    <div class="card__body filters">
+      <div class="filter search-filter">
+        <label class="filter__label" for="search">Search</label>
+        <input
+          id="search"
+          type="text"
+          class="input"
+          placeholder="Search by subject..."
+          [ngModel]="searchInput"
+          (ngModelChange)="onSearchChange($event)"
+        />
+      </div>
+
+      <div class="filter">
+        <app-custom-select
+          label="Status"
+          [options]="statusOptions"
+          [value]="status"
+          [disabled]="busy"
+          (valueChange)="onStatusChange($event)"
+        >
+        </app-custom-select>
+      </div>
+
+      <div class="filter">
+        <label class="filter__label" for="createdByUserId">
+          Created By User ID
+        </label>
+        <input
+          id="createdByUserId"
+          type="text"
+          inputmode="numeric"
+          class="input"
+          placeholder="Enter user ID..."
+          [ngModel]="createdByUserIdInput"
+          (ngModelChange)="onCreatedByUserIdChange($event)"
+        />
+      </div>
+
+      <div class="filter">
+        <label class="filter__label" for="fromDate">From date</label>
+        <input
+          id="fromDate"
+          type="date"
+          class="input"
+          [ngModel]="fromDateInput"
+          (ngModelChange)="onFromDateDraftChange($event)"
+          (change)="applyFromDate()"
+        />
+      </div>
+
+      <div class="filter">
+        <label class="filter__label" for="toDate">To date</label>
+        <input
+          id="toDate"
+          type="date"
+          class="input"
+          [ngModel]="toDateInput"
+          (ngModelChange)="onToDateDraftChange($event)"
+          (change)="applyToDate()"
+        />
+      </div>
+
+      <div class="filter filter-actions">
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          (click)="clearFilters()"
+          [disabled]="busy"
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__toolbar">
+      <div class="paging">
+        <div class="paging-left">
+          <span class="muted">Total:</span>
+          <span class="total">{{ total }}</span>
+        </div>
+
+        <div class="paging-right">
+          <div class="page-size">
+            <app-custom-select
+              label="Page size"
+              [options]="pageSizeOptions"
+              [value]="pageSize"
+              [disabled]="busy"
+              (valueChange)="pageSize = $event; changePageSize()"
+            >
+            </app-custom-select>
+          </div>
+
+          <div class="pager">
+            <button
+              class="btn btn-secondary btn-sm"
+              type="button"
+              (click)="prevPage()"
+              [disabled]="busy || page <= 1"
+            >
+              Prev
+            </button>
+
+            <div class="page-indicator">
+              {{ page }} / {{ totalPages }}
+            </div>
+
+            <button
+              class="btn btn-secondary btn-sm"
+              type="button"
+              (click)="nextPage()"
+              [disabled]="busy || page >= totalPages"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card__body">
+      <div *ngIf="loading" class="empty">
+        Loading support requests...
+      </div>
+
+      <div *ngIf="!loading && items.length === 0" class="empty">
+        No support requests found.
+      </div>
+
+      <div *ngIf="!loading && items.length > 0" class="list">
+        <button
+          type="button"
+          class="support-item"
+          *ngFor="let item of items"
+          (click)="openDetails(item)"
+        >
+          <div class="support-item__content">
+            <div class="support-item__title-row">
+              <span class="support-item__title">{{ item.subject }}</span>
+
+              <span [class]="getStatusClass(item.status)">
+                {{ getStatusLabel(item.status) }}
+              </span>
+            </div>
+
+            <div class="support-item__meta">
+              <span>
+                Created by:
+                <strong>{{ item.createdByName }}</strong>
+              </span>
+
+              <span>
+                User ID:
+                <strong>{{ item.createdByUserId }}</strong>
+              </span>
+
+              <span>
+                Created:
+                <strong>{{ item.createdAt | date: 'short' }}</strong>
+              </span>
+
+              <span *ngIf="item.updatedAt">
+                Updated:
+                <strong>{{ item.updatedAt | date: 'short' }}</strong>
+              </span>
+
+              <span>
+                Replies:
+                <strong>{{ item.repliesCount }}</strong>
+              </span>
+            </div>
+          </div>
+
+          <div class="support-item__arrow" aria-hidden="true">›</div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

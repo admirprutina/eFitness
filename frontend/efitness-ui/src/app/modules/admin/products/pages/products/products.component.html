@@ -1,0 +1,231 @@
+<div class="page">
+  <div class="page__header">
+    <div class="header-left">
+      <div class="header-text">
+        <h1 class="title">Products</h1>
+        <p class="subtitle">Create and manage shop products and images.</p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button
+        class="btn btn-secondary btn-md header-btn"
+        type="button"
+        (click)="goToCreate()"
+        [disabled]="busy"
+      >
+        New product
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__toolbar">
+      <div class="filters">
+        <input
+          class="input"
+          type="text"
+          placeholder="Search by name..."
+          [(ngModel)]="search"
+          (input)="onFiltersChanged()"
+        />
+
+        <app-custom-select
+          [options]="categoryOptions"
+          [value]="categoryId"
+          [disabled]="categoriesLoading"
+          (valueChange)="categoryId = $event; onFiltersChanged()"
+        >
+        </app-custom-select>
+
+        <input
+          class="input"
+          type="number"
+          placeholder="Min price"
+          [(ngModel)]="minPrice"
+          (input)="onFiltersChanged()"
+          min="0"
+          step="0.01"
+        />
+
+        <input
+          class="input"
+          type="number"
+          placeholder="Max price"
+          [(ngModel)]="maxPrice"
+          (input)="onFiltersChanged()"
+          min="0"
+          step="0.01"
+        />
+
+        <label class="check">
+          <input
+            type="checkbox"
+            [(ngModel)]="inStockOnly"
+            (change)="onFiltersChanged()"
+          />
+          In stock only
+        </label>
+
+        <button
+          type="button"
+          class="btn btn-outline btn-md"
+          (click)="clearFilters()"
+          [disabled]="busy"
+        >
+          Reset
+        </button>
+
+        <button
+          *ngIf="categoriesError"
+          type="button"
+          class="btn btn-outline btn-inline"
+          (click)="retryCategories()"
+          [disabled]="categoriesLoading"
+          title="Retry categories"
+        >
+          Retry categories
+        </button>
+      </div>
+
+      <div class="paging">
+        <div class="paging-left">
+          <span class="muted">Total:</span> {{ total }}
+        </div>
+
+        <div class="paging-right">
+          <app-custom-select
+            label="Page size"
+            [options]="pageSizeOptions"
+            [value]="pageSize"
+            [disabled]="busy"
+            (valueChange)="pageSize = $event; changePageSize()"
+          >
+          </app-custom-select>
+
+          <button
+            class="btn btn-secondary btn-md"
+            type="button"
+            (click)="prevPage()"
+            [disabled]="busy || page <= 1"
+          >
+            Prev
+          </button>
+
+          <div class="page-indicator">
+            {{ page }} / {{ totalPages }}
+          </div>
+
+          <button
+            class="btn btn-secondary btn-md"
+            type="button"
+            (click)="nextPage()"
+            [disabled]="busy || page >= totalPages"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th class="sortable" (click)="toggleSort('name')">
+              Name
+              <span class="sort" *ngIf="sortBy === 'name'">{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+
+            <th class="right sortable" (click)="toggleSort('price')">
+              Price
+              <span class="sort" *ngIf="sortBy === 'price'">{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+
+            <th class="right sortable" (click)="toggleSort('quantity')">
+              Qty
+              <span class="sort" *ngIf="sortBy === 'quantity'">{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+
+            <th class="sortable" (click)="toggleSort('category')">
+              Category
+              <span class="sort" *ngIf="sortBy === 'category'">{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngIf="loading">
+            <td colspan="6" class="empty">Loading products...</td>
+          </tr>
+
+          <tr *ngIf="!loading && loadError">
+            <td colspan="6" class="empty">
+              <div class="empty-block">
+                <div class="empty-text">{{ loadError }}</div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-inline"
+                  (click)="retry()"
+                >
+                  Retry
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && !loadError && items.length === 0">
+            <td colspan="6" class="empty">No results.</td>
+          </tr>
+
+          <tr *ngFor="let p of items">
+            <td>{{ p.name }}</td>
+            <td class="right">{{ p.price | number:'1.2-2' }}</td>
+            <td class="right">{{ p.quantity }}</td>
+            <td>{{ p.categoryName ?? '-' }}</td>
+            <td>
+              <div class="actions-cell">
+                <button
+                  type="button"
+                  class="btn btn-success btn-sm"
+                  (click)="edit(p.productId)"
+                  [disabled]="busy"
+                >
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm"
+                  (click)="manageImages(p.productId)"
+                  [disabled]="busy"
+                >
+                  Images
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-danger btn-sm"
+                  (click)="openDeleteDialog(p)"
+                  [disabled]="busy"
+                >
+                  {{ deletingId === p.productId ? 'Deleting...' : 'Delete' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<app-confirmation-dialog
+  [isOpen]="isDeleteDialogOpen"
+  [data]="deleteDialogData"
+  (confirm)="confirmDelete()"
+  (cancel)="closeDeleteDialog()"
+>
+</app-confirmation-dialog>

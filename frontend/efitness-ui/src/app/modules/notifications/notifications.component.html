@@ -1,0 +1,196 @@
+<div class="page">
+  <div class="page__header">
+    <div class="header-left">
+      <div class="header-text">
+        <h1 class="title">Notifications</h1>
+        <p class="subtitle">Stay updated with important events.</p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <div class="sort-box">
+        <app-custom-select
+          label="Sort by"
+          [options]="sortOptions"
+          [value]="sortBy"
+          [disabled]="loading || items.length === 0"
+          (valueChange)="sortBy = $event; onSortChange()"
+        >
+        </app-custom-select>
+      </div>
+
+      <button
+        *ngIf="hasUnread"
+        type="button"
+        class="btn btn-secondary btn-sm"
+        (click)="markAllAsRead()"
+        [disabled]="loading || mutating"
+      >
+        <span *ngIf="!mutating">Mark all as read</span>
+        <span *ngIf="mutating">Processing...</span>
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-danger btn-sm"
+        (click)="deleteSelected()"
+        [disabled]="loading || mutating || !hasSelection"
+      >
+        <span *ngIf="!mutating">Delete selected</span>
+        <span *ngIf="mutating">Processing...</span>
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-danger btn-sm"
+        (click)="openDeleteAllDialog()"
+        [disabled]="loading || mutating || items.length === 0"
+      >
+        <span *ngIf="!mutating">Clear all</span>
+        <span *ngIf="mutating">Processing...</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button
+      type="button"
+      class="tab"
+      [class.tab--active]="filter === 'all'"
+      (click)="setFilter('all')"
+    >
+      All
+    </button>
+
+    <button
+      type="button"
+      class="tab"
+      [class.tab--active]="filter === 'unread'"
+      (click)="setFilter('unread')"
+    >
+      Unread
+      <span class="pill" *ngIf="hasUnread">{{ unreadCount }}</span>
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card__toolbar">
+      <div class="paging">
+        <div class="paging-left">
+          <span class="muted">Total:</span>
+          <span class="total">{{ total }}</span>
+        </div>
+
+        <div class="paging-right">
+          <div class="page-size">
+            <app-custom-select
+              label="Page size"
+              [options]="pageSizeOptions"
+              [value]="pageSize"
+              [disabled]="busy"
+              (valueChange)="pageSize = $event; changePageSize()"
+            >
+            </app-custom-select>
+          </div>
+
+          <div class="pager">
+            <button
+              class="btn btn-secondary btn-sm"
+              type="button"
+              (click)="prevPage()"
+              [disabled]="busy || page <= 1"
+            >
+              Prev
+            </button>
+
+            <div class="page-indicator">
+              {{ page }} / {{ totalPages }}
+            </div>
+
+            <button
+              class="btn btn-secondary btn-sm"
+              type="button"
+              (click)="nextPage()"
+              [disabled]="busy || page >= totalPages"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card__body">
+      <div *ngIf="loading" class="empty">
+        Loading notifications...
+      </div>
+
+      <div *ngIf="!loading && items.length === 0" class="empty">
+        No notifications.
+      </div>
+
+      <div *ngIf="!loading && items.length > 0" class="list">
+        <button
+          type="button"
+          class="notification-item"
+          *ngFor="let n of items"
+          [class.notification-item--selected]="isSelected(n.notificationId)"
+          [class.notification-item--priority-high]="n.priority === 'High'"
+          [class.notification-item--priority-normal]="n.priority === 'Normal'"
+          [class.notification-item--priority-low]="n.priority === 'Low'"
+          (click)="onItemClick(n)"
+        >
+          <div
+            class="notification-item__select"
+            (click)="$event.stopPropagation()"
+          >
+            <input
+              type="checkbox"
+              [checked]="isSelected(n.notificationId)"
+              (click)="$event.stopPropagation()"
+              (change)="toggleSelection(n.notificationId, $any($event.target).checked)"
+            />
+          </div>
+
+          <div class="notification-item__content">
+            <div class="notification-item__title">
+              <span class="notification-item__title-text">{{ n.title }}</span>
+
+              <span
+                *ngIf="n.priority"
+                class="priority-badge"
+                [class.priority-badge--high]="n.priority === 'High'"
+                [class.priority-badge--normal]="n.priority === 'Normal'"
+                [class.priority-badge--low]="n.priority === 'Low'"
+              >
+                {{ n.priority }}
+              </span>
+
+              <span *ngIf="!n.isRead" class="badge">New</span>
+            </div>
+
+            <div class="notification-item__message">
+              {{ n.message }}
+            </div>
+          </div>
+
+          <div class="notification-item__meta">
+            <div class="notification-item__time">
+              {{ n.sentAt | date: 'short' }}
+            </div>
+
+            <div class="chev" aria-hidden="true">›</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-confirmation-dialog
+  [isOpen]="isDeleteAllDialogOpen"
+  [data]="deleteAllDialogData"
+  (confirm)="confirmDeleteAll()"
+  (cancel)="closeDeleteAllDialog()"
+>
+</app-confirmation-dialog>

@@ -1,0 +1,136 @@
+<div class="page">
+  <div class="page__header">
+    <div class="header-left">
+      <div class="header-text">
+        <h1 class="title">Product images</h1>
+        <p class="subtitle">Upload and manage images for product #{{ productId }}</p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button type="button" class="btn btn-outline btn-md" (click)="back()">
+        Cancel
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__body upload-bar">
+      <div class="file-left">
+        <input
+          #fileInput
+          class="file-input"
+          type="file"
+          multiple
+          (change)="onFilesSelected($event)"
+        />
+
+        <button type="button" class="btn btn-outline btn-md" (click)="fileInput.click()">
+          Choose files
+        </button>
+
+        <span class="file-hint">
+          {{
+            selectedFiles.length > 0
+              ? (selectedFiles.length + ' file(s) selected')
+              : 'No file chosen'
+          }}
+        </span>
+      </div>
+
+      <div class="file-actions">
+        <button
+          type="button"
+          class="btn btn-secondary btn-md"
+          (click)="upload(fileInput)"
+          [disabled]="uploading || selectedFiles.length === 0"
+        >
+          Upload images
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-outline btn-md"
+          (click)="clearSelection(fileInput)"
+          [disabled]="uploading || selectedFiles.length === 0"
+        >
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <div class="card__footer error" *ngIf="uploadError">
+      {{ uploadError }}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__body">
+      <div class="empty" *ngIf="loading">Loading images...</div>
+
+      <div class="error" *ngIf="error">{{ error }}</div>
+
+      <div class="empty" *ngIf="!loading && images.length === 0">
+        No images uploaded for this product yet.
+      </div>
+
+      <div class="grid" *ngIf="!loading && images.length > 0">
+        <div class="img-card" *ngFor="let img of images">
+          <div class="img-row">
+            <div class="thumb">
+              <img
+                [src]="fullUrl(img.relativePath)"
+                [alt]="img.fileName"
+                (error)="onImgError($event)"
+              />
+            </div>
+
+            <div class="img-meta">
+              <div class="file-name" [title]="img.fileName">
+                {{ img.fileName }}
+                <span class="badge-primary" *ngIf="img.isPrimary">Primary</span>
+              </div>
+              <div class="muted">
+                {{ img.createdAtUtc | date: 'short' }}
+              </div>
+            </div>
+
+            <div class="img-actions">
+              <button
+                class="btn btn-outline btn-mini"
+                type="button"
+                (click)="setPrimary(img)"
+                [disabled]="workingId !== null || img.isPrimary"
+              >
+                {{ img.isPrimary ? 'Primary' : 'Set as primary' }}
+              </button>
+
+              <label
+                class="btn btn-secondary btn-mini"
+                [class.disabled]="workingId !== null"
+                [attr.aria-disabled]="workingId !== null"
+              >
+                Replace
+                <input
+                  type="file"
+                  hidden
+                  (change)="replaceImage(img, $event)"
+                  [disabled]="workingId !== null"
+                />
+              </label>
+
+              <button
+                class="btn btn-danger btn-mini"
+                type="button"
+                (click)="deleteImage(img)"
+                [disabled]="workingId !== null"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

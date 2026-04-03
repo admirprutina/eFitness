@@ -1,0 +1,144 @@
+<div class="admin-dashboard">
+  <header class="dashboard-header">
+    <h1>Admin Dashboard</h1>
+    <p>System overview and analytics</p>
+  </header>
+
+  <!-- Stats -->
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon blue">
+        <i data-lucide="users"></i>
+      </div>
+      <p class="stat-label">Total Members</p>
+      <h2 class="stat-value">1,234</h2>
+      <span class="stat-positive">+12% this month</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon green">
+        <i data-lucide="dollar-sign"></i>
+      </div>
+      <p class="stat-label">Monthly Revenue</p>
+      <h2 class="stat-value">$45,670</h2>
+      <span class="stat-positive">+8% from last month</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon purple">
+        <i data-lucide="activity"></i>
+      </div>
+      <p class="stat-label">Active Trainers</p>
+      <h2 class="stat-value">28</h2>
+      <span class="stat-positive">+3 this month</span>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon orange">
+        <i data-lucide="trending-up"></i>
+      </div>
+      <p class="stat-label">Growth Rate</p>
+      <h2 class="stat-value">18%</h2>
+      <span class="stat-positive">+5% increase</span>
+    </div>
+  </section>
+
+  <!-- Charts row -->
+  <section class="lower-grid">
+    <div class="panel">
+      <h3 class="panel-title">Revenue Trend</h3>
+
+      <div class="chart-wrap">
+        <div class="chart-grid">
+          <span>60000</span><span>45000</span><span>30000</span><span>15000</span><span>0</span>
+        </div>
+
+        <svg class="chart-line" viewBox="0 0 600 260" preserveAspectRatio="none">
+          <polyline
+            points="40,170 140,150 240,120 340,135 440,110 560,95"
+            fill="none"
+            stroke="#2563eb"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></polyline>
+
+          <circle cx="40" cy="170" r="4" fill="#2563eb"></circle>
+          <circle cx="140" cy="150" r="4" fill="#2563eb"></circle>
+          <circle cx="240" cy="120" r="4" fill="#2563eb"></circle>
+          <circle cx="340" cy="135" r="4" fill="#2563eb"></circle>
+          <circle cx="440" cy="110" r="4" fill="#2563eb"></circle>
+          <circle cx="560" cy="95" r="4" fill="#2563eb"></circle>
+        </svg>
+
+        <div class="chart-x">
+          <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 class="panel-title">Membership Distribution</h3>
+
+      <div class="bar-wrap">
+        <div class="bar-grid">
+          <span>800</span><span>600</span><span>400</span><span>200</span><span>0</span>
+        </div>
+
+        <div class="bars">
+          <div class="bar-col">
+            <div class="bar" style="height: 56%;"></div>
+            <span class="bar-label">Basic</span>
+          </div>
+
+          <div class="bar-col">
+            <div class="bar" style="height: 78%;"></div>
+            <span class="bar-label">Premium</span>
+          </div>
+
+          <div class="bar-col">
+            <div class="bar" style="height: 22%;"></div>
+            <span class="bar-label">Elite</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent Activities -->
+  <section class="panel recent-panel">
+    <h3 class="panel-title">Recent Activities</h3>
+
+    <div class="activity-row">
+      <span class="dot"></span>
+      <div class="activity-text">
+        <p class="activity-main">New member registration: Alex Thompson</p>
+        <p class="activity-sub">5 minutes ago</p>
+      </div>
+    </div>
+
+    <div class="activity-row">
+      <span class="dot"></span>
+      <div class="activity-text">
+        <p class="activity-main">Payment received: $79.99 from Jane Smith</p>
+        <p class="activity-sub">15 minutes ago</p>
+      </div>
+    </div>
+
+    <div class="activity-row">
+      <span class="dot"></span>
+      <div class="activity-text">
+        <p class="activity-main">New trainer added: Michael Roberts</p>
+        <p class="activity-sub">1 hour ago</p>
+      </div>
+    </div>
+
+    <div class="activity-row">
+      <span class="dot"></span>
+      <div class="activity-text">
+        <p class="activity-main">Monthly report generated</p>
+        <p class="activity-sub">3 hours ago</p>
+      </div>
+    </div>
+  </section>
+</div>

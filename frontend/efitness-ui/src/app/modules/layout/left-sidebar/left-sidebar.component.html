@@ -1,0 +1,54 @@
+<div class="left-sidebar">
+  <div class="left-sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">
+        <i data-lucide="dumbbell"></i>
+      </div>
+      <span class="logo-text">eFitness</span>
+    </div>
+  </div>
+
+  <div class="user-section">
+    <div class="user-info user-info--no-avatar">
+      <div class="user-details">
+        <p class="user-name">{{ user.name }}</p>
+        <p class="user-role">{{ roleLabel }}</p>
+      </div>
+    </div>
+  </div>
+
+  <nav class="left-sidebar-nav">
+    <ul class="menu-list">
+      <li *ngFor="let item of menuItems" class="menu-item">
+        <button
+          type="button"
+          (click)="onTabChange(item)"
+          [class.active]="isItemActive(item)"
+          class="menu-button"
+        >
+          <i [attr.data-lucide]="item.icon"></i>
+
+          <span class="menu-label">{{ item.label }}</span>
+
+          <span
+            *ngIf="isNotificationsItem(item) && unreadCount > 0"
+            class="notification-badge"
+          >
+            {{ unreadBadgeLabel }}
+          </span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="left-sidebar-footer">
+    <button
+      type="button"
+      (click)="onLogout()"
+      class="logout-button"
+    >
+      <i data-lucide="log-out"></i>
+      <span>Logout</span>
+    </button>
+  </div>
+</div>

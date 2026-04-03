@@ -1,0 +1,220 @@
+<div class="page">
+  <div class="page__header">
+    <div class="header-left">
+      <div class="header-text">
+        <h1 class="title">Meal Plan Assignments</h1>
+        <p class="subtitle">Assign meal plans to members and manage existing assignments.</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn btn-primary btn-md" (click)="openModal()">
+        + Assign Meal Plan
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__toolbar">
+      <div class="filters">
+        <input
+          class="input"
+          type="text"
+          placeholder="Search by member name, email or meal plan..."
+          [(ngModel)]="search"
+          (input)="onSearchChanged()"
+        />
+
+        <select class="input select" [(ngModel)]="statusFilter" (change)="onFilterChanged()" [disabled]="busy">
+          <option value="">All statuses</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+
+        <button
+          type="button"
+          class="btn btn-outline btn-md"
+          (click)="clearFilters()"
+          [disabled]="busy"
+        >
+          Reset
+        </button>
+      </div>
+
+      <div class="paging">
+        <div class="paging-left">
+          <span class="muted">Total:</span>
+          <span class="total">{{ total }}</span>
+        </div>
+
+        <div class="paging-right">
+          <div class="page-size">
+            <app-custom-select
+              label="Page size"
+              [options]="pageSizeOptions"
+              [value]="pageSize"
+              [disabled]="busy"
+              (valueChange)="pageSize = $event; changePageSize()"
+            ></app-custom-select>
+          </div>
+
+          <div class="pager">
+            <button
+              class="btn btn-secondary btn-sm"
+              type="button"
+              (click)="prevPage()"
+              [disabled]="busy || page <= 1"
+            >
+              Prev
+            </button>
+            <div class="page-indicator">{{ page }} / {{ totalPages }}</div>
+            <button
+              class="btn btn-secondary btn-sm"
+              type="button"
+              (click)="nextPage()"
+              [disabled]="busy || page >= totalPages"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th class="sortable" (click)="toggleSort('memberName')">
+              Member
+              <span class="sort" *ngIf="sortBy === 'memberName'">{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="toggleSort('mealPlanName')">
+              Meal Plan
+              <span class="sort" *ngIf="sortBy === 'mealPlanName'">{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th>Duration</th>
+            <th class="sortable" (click)="toggleSort('assignedAt')">
+              Assigned At
+              <span class="sort" *ngIf="sortBy === 'assignedAt'">{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th class="sortable" (click)="toggleSort('status')">
+              Status
+              <span class="sort" *ngIf="sortBy === 'status'">{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+            </th>
+            <th>Notes</th>
+            <th class="actions-head">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngIf="loading">
+            <td colspan="7" class="empty">Loading assignments...</td>
+          </tr>
+
+          <tr *ngIf="!loading && loadError">
+            <td colspan="7" class="empty">
+              <div class="empty-block">
+                <div class="empty-text">{{ loadError }}</div>
+                <button type="button" class="btn btn-outline btn-inline" (click)="retry()">Retry</button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && !loadError && items.length === 0">
+            <td colspan="7" class="empty">No assignments found.</td>
+          </tr>
+
+          <tr *ngFor="let item of items">
+            <td>
+              <div class="member-name">{{ item.memberFullName }}</div>
+              <div class="member-email">{{ item.memberEmail }}</div>
+            </td>
+            <td>{{ item.mealPlanName }}</td>
+            <td>{{ item.durationDays }} days</td>
+            <td>{{ item.assignedAt | date: 'dd MMM yyyy' }}</td>
+            <td><span [class]="getStatusClass(item.status)">{{ item.status }}</span></td>
+            <td class="notes-cell">{{ item.notes || '-' }}</td>
+            <td>
+              <div class="actions-cell">
+                <button
+                  type="button"
+                  class="btn btn-danger btn-sm"
+                  (click)="removeAssignment(item)"
+                  [disabled]="busy || item.status !== 'Active'"
+                >
+                  Remove
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal__header">
+      <h2 class="modal__title">Assign Meal Plan</h2>
+      <button type="button" class="modal__close" (click)="closeModal()" [disabled]="submitting">×</button>
+    </div>
+
+    <div class="modal__body">
+      <div class="form-group">
+        <label class="form-label" for="memberSelect">Member</label>
+        <select
+          id="memberSelect"
+          class="input select"
+          [(ngModel)]="selectedMemberId"
+          [disabled]="submitting"
+        >
+          <option [ngValue]="null" disabled>Select a member...</option>
+          <option *ngFor="let m of members" [ngValue]="m.memberId">
+            {{ m.fullName }} ({{ m.email }})
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="mealPlanSelect">Meal Plan</label>
+        <select
+          id="mealPlanSelect"
+          class="input select"
+          [(ngModel)]="selectedMealPlanId"
+          [disabled]="submitting"
+        >
+          <option [ngValue]="null" disabled>Select a meal plan...</option>
+          <option *ngFor="let p of mealPlans" [ngValue]="p.mealPlanId">
+            {{ p.name }} ({{ p.durationDays }} days)
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="notes">Notes (optional)</label>
+        <textarea
+          id="notes"
+          class="input textarea"
+          rows="3"
+          [(ngModel)]="notes"
+          [disabled]="submitting"
+          placeholder="Any notes for this assignment..."
+          maxlength="500"
+        ></textarea>
+      </div>
+
+      <div class="form-error" *ngIf="formError">{{ formError }}</div>
+    </div>
+
+    <div class="modal__footer">
+      <button type="button" class="btn btn-outline btn-md" (click)="closeModal()" [disabled]="submitting">
+        Cancel
+      </button>
+      <button type="button" class="btn btn-primary btn-md" (click)="submitAssignment()" [disabled]="submitting">
+        {{ submitting ? 'Assigning...' : 'Assign' }}
+      </button>
+    </div>
+  </div>
+</div>

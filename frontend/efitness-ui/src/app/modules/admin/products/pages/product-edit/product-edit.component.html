@@ -1,0 +1,155 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="title">Edit product</h1>
+      <p class="subtitle">Update product details.</p>
+    </div>
+
+    <div class="actions">
+      <button
+        type="button"
+        class="btn btn-outline btn-md"
+        (click)="cancel()"
+        [disabled]="saving || loading"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="submit"
+        class="btn btn-secondary btn-md"
+        form="editForm"
+        [disabled]="loading || saving"
+      >
+        {{ saving ? 'Saving...' : 'Save changes' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="card" *ngIf="loading">
+    Loading product...
+  </div>
+
+  <div class="card" *ngIf="!loading && error && !showForm">
+    <div class="error error--global">{{ error }}</div>
+  </div>
+
+  <div class="card" *ngIf="!loading && showForm">
+    <form
+      id="editForm"
+      #formRef="ngForm"
+      (ngSubmit)="save(formRef)"
+      novalidate
+    >
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="label">Name</label>
+          <input
+            class="input"
+            type="text"
+            placeholder="e.g. Whey Protein 1kg"
+            name="name"
+            [(ngModel)]="model.name"
+            #nameCtrl="ngModel"
+            required
+            [class.input--invalid]="nameCtrl.invalid && (nameCtrl.touched || nameCtrl.dirty || submitted)"
+          />
+          <div class="error" *ngIf="nameCtrl.invalid && (nameCtrl.touched || nameCtrl.dirty || submitted)">
+            <div *ngIf="nameCtrl.errors?.['required']">Name is required.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label">Category</label>
+
+          <div class="select-field" [class.select-field--invalid]="!model.categoryId && submitted">
+            <app-custom-select
+              [options]="categoryOptions"
+              [value]="model.categoryId"
+              [disabled]="loading || saving || categoriesLoading || categoryOptions.length === 0"
+              (valueChange)="model.categoryId = $event"
+            >
+            </app-custom-select>
+          </div>
+
+          <div class="error" *ngIf="!model.categoryId && submitted">
+            Category is required.
+          </div>
+
+          <div class="muted" *ngIf="categoriesLoading">Loading categories...</div>
+          <div class="error" *ngIf="!categoriesLoading && categoriesError">{{ categoriesError }}</div>
+        </div>
+
+        <div class="form-group">
+          <label class="label">Price</label>
+          <input
+            class="input"
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="0.00"
+            name="price"
+            [(ngModel)]="model.price"
+            #priceCtrl="ngModel"
+            required
+            [class.input--invalid]="priceCtrl.invalid && (priceCtrl.touched || priceCtrl.dirty || submitted)"
+          />
+          <div class="error" *ngIf="priceCtrl.invalid && (priceCtrl.touched || priceCtrl.dirty || submitted)">
+            <div *ngIf="priceCtrl.errors?.['required']">Price is required.</div>
+            <div *ngIf="priceCtrl.errors?.['min']">Price must be 0 or greater.</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label">Quantity</label>
+          <input
+            class="input"
+            type="number"
+            min="0"
+            placeholder="0"
+            name="quantity"
+            [(ngModel)]="model.quantity"
+            #qtyCtrl="ngModel"
+            required
+            [class.input--invalid]="qtyCtrl.invalid && (qtyCtrl.touched || qtyCtrl.dirty || submitted)"
+          />
+          <div class="error" *ngIf="qtyCtrl.invalid && (qtyCtrl.touched || qtyCtrl.dirty || submitted)">
+            <div *ngIf="qtyCtrl.errors?.['required']">Quantity is required.</div>
+            <div *ngIf="qtyCtrl.errors?.['min']">Quantity must be 0 or greater.</div>
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label class="label">Description</label>
+          <textarea
+            class="textarea"
+            rows="4"
+            placeholder="Optional description..."
+            name="description"
+            [(ngModel)]="model.description"
+          ></textarea>
+        </div>
+
+        <div class="form-group full" *ngIf="categoriesError">
+          <div class="error error--global">
+            {{ categoriesError }}
+          </div>
+          <div class="actions-inline">
+            <button
+              type="button"
+              class="btn btn-outline btn-inline"
+              (click)="retryCategories()"
+              [disabled]="categoriesLoading || saving"
+            >
+              Retry categories
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group full" *ngIf="error && showForm">
+          <div class="error error--global">{{ error }}</div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

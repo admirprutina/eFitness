@@ -1,0 +1,81 @@
+<div class="page">
+  <div class="page__header">
+    <div class="header-left">
+      <div class="header-text">
+        <h1 class="title">Create Support Request</h1>
+        <p class="subtitle">
+          Submit a new support request and describe your issue clearly.
+        </p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        (click)="goBack()"
+      >
+        Back to Requests
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-card__header">
+      <h3 class="section-title">Request Information</h3>
+    </div>
+
+    <div class="card__body form-body">
+      <div class="form-grid">
+        <div class="field field--full">
+          <label class="field-label" for="subject">Subject</label>
+          <input
+            id="subject"
+            type="text"
+            class="input"
+            maxlength="150"
+            placeholder="Enter request subject..."
+            [(ngModel)]="subject"
+            [disabled]="submitting"
+          />
+          <div class="field-hint">{{ subject.length }}/150</div>
+        </div>
+
+        <div class="field field--full">
+          <label class="field-label" for="description">Description</label>
+          <textarea
+            id="description"
+            class="textarea"
+            rows="10"
+            maxlength="2000"
+            placeholder="Describe your issue or question..."
+            [(ngModel)]="description"
+            [disabled]="submitting"
+          ></textarea>
+          <div class="field-hint">{{ description.length }}/2000</div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          (click)="goBack()"
+          [disabled]="submitting"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          (click)="submit()"
+          [disabled]="submitting || isFormInvalid"
+        >
+          <span *ngIf="!submitting">Create Request</span>
+          <span *ngIf="submitting">Creating...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

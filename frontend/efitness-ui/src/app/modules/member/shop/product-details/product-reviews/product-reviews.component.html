@@ -1,0 +1,73 @@
+<div class="reviews">
+  <div class="reviews__header">
+    <h2 class="reviews__title">Customer Reviews</h2>
+    <div class="reviews__summary" *ngIf="!loading && !error && totalReviews > 0">
+      <span class="avg-score">{{ averageRating | number:'1.1-1' }}</span>
+      <div class="avg-stars">
+        <span
+          *ngFor="let s of [1,2,3,4,5]"
+          class="star"
+          [class.star--filled]="s <= averageRating"
+        >&#9733;</span>
+      </div>
+      <span class="reviews__count">
+        {{ totalReviews }} {{ totalReviews === 1 ? 'review' : 'reviews' }}
+      </span>
+    </div>
+  </div>
+
+  <div class="reviews__empty" *ngIf="loading">Loading reviews...</div>
+
+  <div class="reviews__empty" *ngIf="!loading && error">{{ error }}</div>
+
+  <div class="reviews__empty" *ngIf="!loading && !error && reviews.length === 0">
+    No reviews yet for this product.
+  </div>
+
+  <div class="review-list" *ngIf="!loading && !error && reviews.length > 0">
+    <div class="review-card" *ngFor="let r of reviews">
+      <div class="review-card__header">
+        <div class="review-card__user">
+          <span class="review-card__name">{{ r.userName }}</span>
+          <div class="review-card__stars">
+            <span
+              *ngFor="let s of [1,2,3,4,5]"
+              class="star star--sm"
+              [class.star--filled]="s <= r.rating"
+            >&#9733;</span>
+          </div>
+        </div>
+        <span class="review-card__date">{{ formatDate(r.createdAtUtc) }}</span>
+      </div>
+
+      <p class="review-card__comment" *ngIf="r.comment">{{ r.comment }}</p>
+      <p class="review-card__comment review-card__comment--empty" *ngIf="!r.comment">
+        No comment provided.
+      </p>
+
+      <div class="review-card__reactions">
+        <button
+          type="button"
+          class="reaction-btn"
+          [disabled]="!isLoggedIn || reacting[r.reviewId]"
+          (click)="react(r.reviewId, 'Like')"
+          title="{{ isLoggedIn ? 'Like this review' : 'Log in to react' }}"
+        >
+          <span class="reaction-btn__icon">&#128077;</span>
+          <span class="reaction-btn__count">{{ getReactionCount(r.reviewId, 'Like') }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="reaction-btn"
+          [disabled]="!isLoggedIn || reacting[r.reviewId]"
+          (click)="react(r.reviewId, 'Dislike')"
+          title="{{ isLoggedIn ? 'Dislike this review' : 'Log in to react' }}"
+        >
+          <span class="reaction-btn__icon">&#128078;</span>
+          <span class="reaction-btn__count">{{ getReactionCount(r.reviewId, 'Dislike') }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,16 @@
+<div class="layout">
+  <div class="layout__body">
+    <left-sidebar
+      [user]="currentUser"
+      [activeTab]="activeTab"
+      (tabChange)="onTabChange($event)"
+      (logout)="onLogout()"
+    ></left-sidebar>
+
+    <main class="layout__content" #scrollRoot>
+      <div class="layout__content-body">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+</div>

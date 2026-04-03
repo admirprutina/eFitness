@@ -1,0 +1,166 @@
+.reviews {
+  margin-top: 24px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 20px;
+}
+
+.reviews__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.reviews__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.reviews__summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.avg-score {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.avg-stars {
+  display: flex;
+  gap: 1px;
+}
+
+.star {
+  font-size: 1.1rem;
+  color: #d1d5db;
+}
+
+.star--filled {
+  color: #f59e0b;
+}
+
+.star--sm {
+  font-size: 0.85rem;
+}
+
+.reviews__count {
+  color: #6b7280;
+  font-size: 0.88rem;
+}
+
+.reviews__empty {
+  text-align: center;
+  color: #6b7280;
+  padding: 24px 0;
+  font-size: 0.95rem;
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px;
+  background: #fff;
+}
+
+.review-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.review-card__user {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.review-card__name {
+  font-weight: 700;
+  color: #111827;
+  font-size: 0.95rem;
+}
+
+.review-card__stars {
+  display: flex;
+  gap: 1px;
+}
+
+.review-card__date {
+  color: #9ca3af;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+.review-card__comment {
+  margin: 0;
+  color: #374151;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.review-card__comment--empty {
+  color: #9ca3af;
+  font-style: italic;
+}
+
+.review-card__reactions {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  gap: 8px;
+}
+
+.reaction-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: #fff;
+  padding: 4px 10px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.83rem;
+  color: #374151;
+  transition: background 120ms, border-color 120ms;
+}
+
+.reaction-btn:hover:not(:disabled) {
+  background: #f9fafb;
+  border-color: #d1d5db;
+}
+
+.reaction-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.reaction-btn__icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.reaction-btn__count {
+  font-weight: 700;
+  color: #6b7280;
+  min-width: 14px;
+  text-align: center;
+}

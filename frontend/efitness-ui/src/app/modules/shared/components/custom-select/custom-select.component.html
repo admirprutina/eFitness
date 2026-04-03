@@ -1,0 +1,28 @@
+<div class="custom-select" [class.custom-select--disabled]="disabled">
+  <label *ngIf="label" class="custom-select__label">
+    {{ label }}
+  </label>
+
+  <button
+    type="button"
+    class="custom-select__trigger"
+    [class.custom-select__trigger--open]="open"
+    [disabled]="disabled"
+    (click)="toggle()"
+  >
+    <span class="custom-select__value">{{ selectedLabel }}</span>
+    <span class="custom-select__arrow"></span>
+  </button>
+
+  <div *ngIf="open" class="custom-select__dropdown">
+    <button
+      type="button"
+      class="custom-select__option"
+      *ngFor="let option of options"
+      [class.custom-select__option--active]="option.value === value"
+      (click)="select(option)"
+    >
+      {{ option.label }}
+    </button>
+  </div>
+</div>

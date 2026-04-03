@@ -1,0 +1,81 @@
+<div class="analytics-page">
+  <div class="page-header">
+    <h1 class="page-title">Analytics Dashboard</h1>
+    <p class="page-subtitle">Orders and subscription insights for your business</p>
+  </div>
+
+  <div *ngIf="loading" class="state-box">Loading analytics…</div>
+  <div *ngIf="error" class="state-box error">{{ error }}</div>
+
+  <ng-container *ngIf="!loading && !error && overview">
+
+    <!-- Summary Cards -->
+    <div class="cards-grid">
+      <div class="card">
+        <span class="card-label">Total Orders</span>
+        <span class="card-value blue">{{ overview.totalOrders }}</span>
+        <span class="card-sub">{{ overview.ordersThisMonth }} this month</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Total Revenue</span>
+        <span class="card-value green">${{ overview.totalRevenue | number:'1.2-2' }}</span>
+        <span class="card-sub">${{ overview.revenueThisMonth | number:'1.2-2' }} this month</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Active Subscriptions</span>
+        <span class="card-value purple">{{ overview.activeSubscriptions }}</span>
+      </div>
+      <div class="card">
+        <span class="card-label">Total Members</span>
+        <span class="card-value orange">{{ overview.totalMembers }}</span>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-grid">
+
+      <!-- Revenue Trend -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h2 class="chart-title">Revenue Trend</h2>
+          <div class="period-selectors">
+            <select [(ngModel)]="selectedMonth" (change)="onPeriodChange()">
+              <option *ngFor="let m of months" [value]="m.value">{{ m.label }}</option>
+            </select>
+            <select [(ngModel)]="selectedYear" (change)="onPeriodChange()">
+              <option *ngFor="let y of years" [value]="y">{{ y }}</option>
+            </select>
+          </div>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas #revenueTrendChart></canvas>
+        </div>
+        <p *ngIf="ordersTrend.length === 0" class="no-data">No orders in this period.</p>
+      </div>
+
+      <!-- Orders by Status -->
+      <div class="chart-card">
+        <div class="chart-header">
+          <h2 class="chart-title">Orders by Status</h2>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas #ordersByStatusChart></canvas>
+        </div>
+        <p *ngIf="ordersByStatus.length === 0" class="no-data">No order data available.</p>
+      </div>
+
+    </div>
+
+    <!-- Subscriptions by Plan -->
+    <div class="chart-card full-width">
+      <div class="chart-header">
+        <h2 class="chart-title">Subscriptions by Plan</h2>
+      </div>
+      <div class="canvas-wrapper short">
+        <canvas #subscriptionsByPlanChart></canvas>
+      </div>
+      <p *ngIf="subscriptionsByPlan.length === 0" class="no-data">No subscription data available.</p>
+    </div>
+
+  </ng-container>
+</div>

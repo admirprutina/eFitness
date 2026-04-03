@@ -1,0 +1,149 @@
+.page {
+  width: 100%;
+}
+
+.page__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+}
+
+.header-text .title {
+  margin: 0;
+}
+
+.header-text .subtitle {
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.subtitle {
+  margin: 8px 0 0 0;
+  color: #6b7280;
+  font-size: 1rem;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.card__toolbar {
+  padding: 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.filters {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.member-select-wrap {
+  min-width: 320px;
+  max-width: 420px;
+  flex: 1 1 320px;
+}
+
+.hint {
+  margin-top: 10px;
+  color: #6b7280;
+  font-size: 0.92rem;
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+th {
+  background: #fafafa;
+  font-size: 0.85rem;
+  color: #374151;
+  text-align: left;
+  font-weight: 600;
+}
+
+.actions-head {
+  width: 160px;
+}
+
+.empty {
+  text-align: center;
+  color: #6b7280;
+  padding: 24px;
+}
+
+.actions-cell {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.actions-cell .btn {
+  min-width: 110px;
+}
+
+:host ::ng-deep .member-select-wrap app-custom-select {
+  display: block;
+  width: 100%;
+}
+
+:host ::ng-deep .member-select-wrap .custom-select,
+:host ::ng-deep .member-select-wrap .select-trigger,
+:host ::ng-deep .member-select-wrap button,
+:host ::ng-deep .member-select-wrap .dropdown-trigger {
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .page__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .member-select-wrap {
+    min-width: 100%;
+    max-width: 100%;
+    flex-basis: 100%;
+  }
+}

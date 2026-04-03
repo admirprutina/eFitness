@@ -1,0 +1,198 @@
+<div class="page">
+  <div class="page__header">
+    <div class="header-left">
+      <div class="header-text">
+        <h1 class="title">Support Request Details</h1>
+        <p class="subtitle">
+          View request information, replies, and activity history.
+        </p>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <button
+        type="button"
+        class="btn btn-secondary btn-sm"
+        (click)="goBack()"
+      >
+        Back to Requests
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="card">
+    <div class="empty">Loading support request details...</div>
+  </div>
+
+  <div *ngIf="!loading && !details" class="card">
+    <div class="empty">Support request could not be loaded.</div>
+  </div>
+
+  <ng-container *ngIf="!loading && details">
+    <div class="card info-card">
+      <div class="card__body details-header">
+        <div class="details-header__main">
+          <div class="details-header__title-row">
+            <h2 class="details-title">{{ details.subject }}</h2>
+
+            <span [class]="getStatusClass(details.status)">
+              {{ getStatusLabel(details.status) }}
+            </span>
+          </div>
+
+          <div class="details-meta">
+            <span>
+              Created by:
+              <strong>{{ details.createdByFullName }}</strong>
+              ({{ details.createdByRole }})
+            </span>
+
+            <span>
+              Created:
+              <strong>{{ details.createdAt | date: 'short' }}</strong>
+            </span>
+
+            <span *ngIf="details.updatedAt">
+              Updated:
+              <strong>{{ details.updatedAt | date: 'short' }}</strong>
+            </span>
+
+            <span>
+              Replies:
+              <strong>{{ details.replies.length }}</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card section-card">
+      <div class="section-card__header">
+        <h3 class="section-title">Initial Request</h3>
+      </div>
+
+      <div class="card__body section-body">
+        <div class="message-block">
+          <div class="message-block__meta">
+            <span class="message-block__author">
+              {{ details.createdByFullName }}
+            </span>
+            <span class="message-block__role">{{ details.createdByRole }}</span>
+            <span class="message-block__time">
+              {{ details.createdAt | date: 'medium' }}
+            </span>
+          </div>
+
+          <div class="message-block__content">
+            {{ details.description }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card section-card">
+      <div class="section-card__header">
+        <h3 class="section-title">Replies</h3>
+      </div>
+
+      <div class="card__body section-body">
+        <div *ngIf="details.replies.length === 0" class="empty section-empty">
+          No replies yet.
+        </div>
+
+        <div *ngIf="details.replies.length > 0" class="reply-list">
+          <div class="reply-item" *ngFor="let reply of details.replies">
+            <div class="reply-item__meta">
+              <span class="reply-item__author">{{ reply.sentByFullName }}</span>
+              <span class="reply-item__role">{{ reply.sentByRole }}</span>
+              <span class="reply-item__time">
+                {{ reply.sentAt | date: 'medium' }}
+              </span>
+            </div>
+
+            <div class="reply-item__content">
+              {{ reply.message }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card section-card">
+      <div class="section-card__header">
+        <h3 class="section-title">Add Reply</h3>
+      </div>
+
+      <div class="card__body section-body">
+        <div *ngIf="!canReply" class="closed-box">
+          This support request is closed and can no longer receive replies.
+        </div>
+
+        <div *ngIf="canReply" class="reply-form">
+          <label class="field-label" for="replyMessage">Message</label>
+
+          <textarea
+            id="replyMessage"
+            class="textarea"
+            rows="6"
+            maxlength="2000"
+            [(ngModel)]="replyMessage"
+            [disabled]="replySubmitting"
+            placeholder="Write your reply here..."
+          ></textarea>
+
+          <div class="reply-form__footer">
+            <div class="reply-hint">
+              {{ replyMessage.length }}/2000
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              (click)="submitReply()"
+              [disabled]="replySubmitting || isReplyInvalid"
+            >
+              <span *ngIf="!replySubmitting">Send Reply</span>
+              <span *ngIf="replySubmitting">Sending...</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card section-card">
+      <div class="section-card__header">
+        <h3 class="section-title">Audit Trail</h3>
+      </div>
+
+      <div class="card__body section-body">
+        <div *ngIf="details.auditTrail.length === 0" class="empty section-empty">
+          No audit history available.
+        </div>
+
+        <div *ngIf="details.auditTrail.length > 0" class="audit-list">
+          <div class="audit-item" *ngFor="let item of details.auditTrail">
+            <div class="audit-item__top">
+              <div class="audit-item__title">
+                {{ getAuditTitle(item) }}
+              </div>
+
+              <div class="audit-item__time">
+                {{ item.changedAt | date: 'medium' }}
+              </div>
+            </div>
+
+            <div class="audit-item__meta">
+              By <strong>{{ item.changedByFullName }}</strong>
+              ({{ item.changedByRole }})
+            </div>
+
+            <div class="audit-item__description">
+              {{ getAuditDescription(item) }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

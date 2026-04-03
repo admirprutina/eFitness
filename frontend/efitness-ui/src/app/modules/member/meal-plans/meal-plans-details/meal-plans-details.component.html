@@ -1,0 +1,77 @@
+<div class="page">
+  <div class="page__header">
+    <button type="button" class="btn btn-outline btn-md back-btn" (click)="goBack()">
+      ← Back to Meal Plans
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="empty">Loading meal plan details...</div>
+
+  <div *ngIf="!loading && loadError" class="empty">
+    <div class="empty-block">
+      <div class="empty-text">{{ loadError }}</div>
+      <button type="button" class="btn btn-outline btn-inline" (click)="retry()">Retry</button>
+    </div>
+  </div>
+
+  <ng-container *ngIf="!loading && !loadError && item">
+    <div class="card details-card">
+      <div class="details-header">
+        <div class="details-header__left">
+          <h1 class="details-title">{{ item.name }}</h1>
+          <p class="details-desc">{{ item.description }}</p>
+        </div>
+        <span [class]="getStatusClass(item.status)">{{ item.status }}</span>
+      </div>
+
+      <div class="details-meta">
+        <div class="meta-chip">
+          <span class="meta-chip__label">Duration</span>
+          <span class="meta-chip__value">{{ item.durationDays }} days</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-chip__label">Meals</span>
+          <span class="meta-chip__value">{{ item.meals.length }}</span>
+        </div>
+        <div class="meta-chip">
+          <span class="meta-chip__label">Assigned</span>
+          <span class="meta-chip__value">{{ item.assignedAt | date: 'dd MMM yyyy' }}</span>
+        </div>
+      </div>
+
+      <div class="details-notes" *ngIf="item.notes">
+        <span class="notes-label">Trainer Notes</span>
+        <p class="notes-text">{{ item.notes }}</p>
+      </div>
+    </div>
+
+    <div class="card meals-card" *ngIf="item.meals.length > 0">
+      <div class="meals-header">
+        <h2 class="meals-title">Meals</h2>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th class="center">Calories</th>
+              <th class="center">Protein (g)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let meal of item.meals">
+              <td>{{ meal.name }}</td>
+              <td class="center">{{ meal.calories }} kcal</td>
+              <td class="center">{{ meal.protein }}g</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="empty" *ngIf="item.meals.length === 0">
+      No meals have been added to this plan yet.
+    </div>
+  </ng-container>
+</div>

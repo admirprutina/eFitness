@@ -1,0 +1,60 @@
+<div class="cart-page">
+  <div class="page-header">
+    <button class="back-btn" (click)="continueShopping()">← Continue Shopping</button>
+    <h1>Your Cart</h1>
+  </div>
+
+  <div *ngIf="loading" class="state-box">Loading cart…</div>
+  <div *ngIf="error" class="state-box error">{{ error }}</div>
+
+  <div *ngIf="!loading && !error">
+    <div *ngIf="!cart || cart.items.length === 0" class="empty-state">
+      <div class="empty-icon">🛒</div>
+      <p>Your cart is empty.</p>
+      <button class="btn-primary" (click)="continueShopping()">Browse Products</button>
+    </div>
+
+    <div *ngIf="cart && cart.items.length > 0" class="cart-layout">
+      <div class="cart-items">
+        <div class="cart-item" *ngFor="let item of cart.items">
+          <img
+            *ngIf="item.imageUrl"
+            [src]="imageUrl(item.imageUrl)"
+            [alt]="item.productName"
+            class="item-img" />
+          <div *ngIf="!item.imageUrl" class="item-img-placeholder"></div>
+
+          <div class="item-info">
+            <p class="item-name">{{ item.productName }}</p>
+            <p class="item-price">${{ item.unitPrice | number:'1.2-2' }} each</p>
+            <p class="item-stock" *ngIf="item.availableStock <= 5">Only {{ item.availableStock }} left</p>
+          </div>
+
+          <div class="qty-controls">
+            <button class="qty-btn" (click)="updateQty(item, item.quantity - 1)" [disabled]="item.quantity <= 1">−</button>
+            <span class="qty-value">{{ item.quantity }}</span>
+            <button class="qty-btn" (click)="updateQty(item, item.quantity + 1)" [disabled]="item.quantity >= item.availableStock">+</button>
+          </div>
+
+          <p class="item-subtotal">${{ item.subtotal | number:'1.2-2' }}</p>
+
+          <button class="remove-btn" (click)="removeItem(item)" title="Remove">✕</button>
+        </div>
+      </div>
+
+      <div class="cart-summary">
+        <h3>Order Summary</h3>
+        <div class="summary-row">
+          <span>Items ({{ cart.items.length }})</span>
+          <span>${{ cart.totalPrice | number:'1.2-2' }}</span>
+        </div>
+        <div class="summary-row total">
+          <span>Total</span>
+          <span>${{ cart.totalPrice | number:'1.2-2' }}</span>
+        </div>
+        <button class="btn-checkout" (click)="proceedToCheckout()">Proceed to Checkout</button>
+        <button class="btn-clear" (click)="clearCart()">Clear Cart</button>
+      </div>
+    </div>
+  </div>
+</div>

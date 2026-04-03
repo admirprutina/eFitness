@@ -1,0 +1,252 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="title">New training plan</h1>
+      <p class="subtitle">Create a workout plan and assign it to a member.</p>
+    </div>
+
+    <div class="actions">
+      <button
+        type="button"
+        class="btn btn-outline btn-md"
+        (click)="cancel()"
+        [disabled]="busy"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="submit"
+        class="btn btn-secondary btn-md"
+        form="createForm"
+        [disabled]="busy"
+      >
+        {{ saving ? 'Saving...' : 'Save' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <form
+      id="createForm"
+      #formRef="ngForm"
+      (ngSubmit)="save(formRef)"
+      novalidate
+    >
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="label">Member</label>
+
+          <div class="select-field" [class.select-field--invalid]="!model.memberId && submitted">
+            <app-custom-select
+              [options]="memberOptions"
+              [value]="model.memberId"
+              [disabled]="busy || membersLoading || memberOptions.length === 0"
+              (valueChange)="model.memberId = $event"
+            >
+            </app-custom-select>
+          </div>
+
+          <div class="error" *ngIf="!model.memberId && submitted">
+            Member is required.
+          </div>
+
+          <div class="muted" *ngIf="membersLoading">Loading members...</div>
+          <div class="error" *ngIf="!membersLoading && membersError">{{ membersError }}</div>
+        </div>
+
+        <div class="form-group">
+          <label class="label">Duration days</label>
+          <input
+            class="input"
+            type="number"
+            min="1"
+            max="365"
+            placeholder="e.g. 30"
+            name="durationDays"
+            [(ngModel)]="model.durationDays"
+            #durationCtrl="ngModel"
+            required
+            [class.input--invalid]="durationCtrl.invalid && (durationCtrl.touched || durationCtrl.dirty || submitted)"
+          />
+          <div class="error" *ngIf="durationCtrl.invalid && (durationCtrl.touched || durationCtrl.dirty || submitted)">
+            <div *ngIf="durationCtrl.errors?.['required']">Duration days are required.</div>
+            <div *ngIf="durationCtrl.errors?.['min']">Duration days must be at least 1.</div>
+            <div *ngIf="durationCtrl.errors?.['max']">Duration days must be at most 365.</div>
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label class="label">Name</label>
+          <input
+            class="input"
+            type="text"
+            placeholder="e.g. Fat Loss Plan"
+            name="name"
+            [(ngModel)]="model.name"
+            #nameCtrl="ngModel"
+            required
+            maxlength="100"
+            [class.input--invalid]="nameCtrl.invalid && (nameCtrl.touched || nameCtrl.dirty || submitted)"
+          />
+          <div class="error" *ngIf="nameCtrl.invalid && (nameCtrl.touched || nameCtrl.dirty || submitted)">
+            <div *ngIf="nameCtrl.errors?.['required']">Name is required.</div>
+            <div *ngIf="nameCtrl.errors?.['maxlength']">Name must be at most 100 characters.</div>
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label class="label">Description</label>
+          <textarea
+            class="textarea"
+            rows="5"
+            placeholder="Describe the training plan..."
+            name="description"
+            [(ngModel)]="model.description"
+            #descriptionCtrl="ngModel"
+            required
+            maxlength="2000"
+            [class.textarea--invalid]="descriptionCtrl.invalid && (descriptionCtrl.touched || descriptionCtrl.dirty || submitted)"
+          ></textarea>
+          <div class="error" *ngIf="descriptionCtrl.invalid && (descriptionCtrl.touched || descriptionCtrl.dirty || submitted)">
+            <div *ngIf="descriptionCtrl.errors?.['required']">Description is required.</div>
+            <div *ngIf="descriptionCtrl.errors?.['maxlength']">Description must be at most 2000 characters.</div>
+          </div>
+        </div>
+
+        <div class="form-group full section-block">
+          <div class="section-header">
+            <div>
+              <label class="label">Plan sessions</label>
+              <div class="muted">Add at least one session to the plan.</div>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-outline btn-md"
+              (click)="addSession()"
+              [disabled]="busy"
+            >
+              Add session
+            </button>
+          </div>
+
+          <div class="error" *ngIf="submitted && model.sessions.length === 0">
+            At least one session is required.
+          </div>
+
+          <div class="muted" *ngIf="sessionsLoading">Loading sessions...</div>
+          <div class="error" *ngIf="!sessionsLoading && sessionsError">{{ sessionsError }}</div>
+
+          <div class="sessions-list" *ngIf="model.sessions.length > 0">
+            <div
+              class="session-card"
+              *ngFor="let item of model.sessions; let i = index; trackBy: trackByIndex"
+            >
+              <div class="session-card__header">
+                <div class="session-card__title">Session #{{ i + 1 }}</div>
+
+                <button
+                  type="button"
+                  class="btn btn-danger btn-sm"
+                  (click)="removeSession(i)"
+                  [disabled]="busy || model.sessions.length === 1"
+                >
+                  Remove
+                </button>
+              </div>
+
+              <div class="session-grid">
+                <div class="form-group">
+                  <label class="label">Session</label>
+
+                  <div class="select-field" [class.select-field--invalid]="!item.sessionId && submitted">
+                    <app-custom-select
+                      [options]="sessionOptions"
+                      [value]="item.sessionId"
+                      [disabled]="busy || sessionsLoading || sessionOptions.length === 0"
+                      (valueChange)="item.sessionId = $event"
+                    >
+                    </app-custom-select>
+                  </div>
+
+                  <div class="error" *ngIf="!item.sessionId && submitted">
+                    Session is required.
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="label">Day order</label>
+                  <input
+                    class="input"
+                    type="number"
+                    min="1"
+                    [max]="model.durationDays || 365"
+                    placeholder="e.g. 1"
+                    [name]="'dayOrder_' + i"
+                    [(ngModel)]="item.dayOrder"
+                    #dayCtrl="ngModel"
+                    required
+                    [class.input--invalid]="dayCtrl.invalid && (dayCtrl.touched || dayCtrl.dirty || submitted)"
+                  />
+                  <div class="error" *ngIf="dayCtrl.invalid && (dayCtrl.touched || dayCtrl.dirty || submitted)">
+                    <div *ngIf="dayCtrl.errors?.['required']">Day order is required.</div>
+                    <div *ngIf="dayCtrl.errors?.['min']">Day order must be at least 1.</div>
+                    <div *ngIf="dayCtrl.errors?.['max']">Day order cannot be greater than duration days.</div>
+                  </div>
+                </div>
+
+                <div class="form-group full">
+                  <label class="label">Notes</label>
+                  <textarea
+                    class="textarea"
+                    rows="3"
+                    placeholder="Optional notes..."
+                    [name]="'notes_' + i"
+                    [(ngModel)]="item.notes"
+                    maxlength="500"
+                  ></textarea>
+                  <div class="hint">
+                    {{ (item.notes?.length || 0) }} / 500
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group full" *ngIf="membersError">
+          <div class="error error--global">{{ membersError }}</div>
+          <div class="actions-inline">
+            <button
+              type="button"
+              class="btn btn-outline btn-inline"
+              (click)="retryMembers()"
+              [disabled]="membersLoading || busy"
+            >
+              Retry members
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group full" *ngIf="sessionsError">
+          <div class="error error--global">{{ sessionsError }}</div>
+          <div class="actions-inline">
+            <button
+              type="button"
+              class="btn btn-outline btn-inline"
+              (click)="retrySessions()"
+              [disabled]="sessionsLoading || busy"
+            >
+              Retry sessions
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group full" *ngIf="error">
+          <div class="error error--global">{{ error }}</div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

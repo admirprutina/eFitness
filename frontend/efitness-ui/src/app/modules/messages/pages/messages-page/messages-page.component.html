@@ -1,0 +1,37 @@
+<div class="messages-page">
+  <div class="messages-header">
+    <h1 class="title">Messages</h1>
+    <p class="subtitle">
+      {{ role === 'trainer' ? 'Chat with your members' : 'Chat with your trainers' }}
+    </p>
+  </div>
+
+  <div class="messages-panel">
+    <div class="messages-grid">
+
+      <app-conversation-list
+        [role]="role"
+        [conversations]="conversations"
+        [contacts]="contacts"
+        [selectedPeerUserId]="selectedChat?.peerUserId ?? selected?.peerUserId ?? null"
+        [loadingConversations]="loadingConversations"
+        [loadingContacts]="loadingContacts"
+        [activeTab]="listTab"
+        (activeTabChange)="listTab = $event"
+        (selectConversation)="onSelectConversation($event)"
+        (selectContact)="onSelectContact($event)">
+      </app-conversation-list>
+
+      <app-chat-window
+        [role]="role"
+        [selectedChat]="selectedChat"
+        [conversation]="selected"
+        [history]="history"
+        [loadingHistory]="loadingHistory"
+        (messageSent)="onMessageSent()"
+        (conversationCleared)="onConversationCleared()">
+      </app-chat-window>
+
+    </div>
+  </div>
+</div>

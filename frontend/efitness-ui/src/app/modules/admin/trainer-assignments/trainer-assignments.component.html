@@ -1,0 +1,161 @@
+<div class="page">
+  <div class="page__header">
+    <div class="header-left">
+      <div class="header-text">
+        <h1 class="title">Trainer Assignments</h1>
+        <p class="subtitle">View trainers and manage their assigned members.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__toolbar">
+      <div class="filters">
+        <input
+          class="input"
+          type="text"
+          placeholder="Search by trainer name, email or specialization..."
+          [(ngModel)]="search"
+          (input)="onSearchChanged()"
+        />
+
+        <button
+          type="button"
+          class="btn btn-outline btn-md"
+          (click)="clearFilters()"
+          [disabled]="busy"
+        >
+          Reset
+        </button>
+      </div>
+
+      <div class="paging">
+        <div class="paging-left">
+          <span class="muted">Total:</span>
+          <span class="total">{{ total }}</span>
+        </div>
+
+        <div class="paging-right">
+          <div class="page-size">
+            <app-custom-select
+              label="Page size"
+              [options]="pageSizeOptions"
+              [value]="pageSize"
+              [disabled]="busy"
+              (valueChange)="pageSize = $event; changePageSize()"
+            >
+            </app-custom-select>
+          </div>
+
+          <div class="pager">
+            <button
+              class="btn btn-secondary btn-sm"
+              type="button"
+              (click)="prevPage()"
+              [disabled]="busy || page <= 1"
+            >
+              Prev
+            </button>
+
+            <div class="page-indicator">
+              {{ page }} / {{ totalPages }}
+            </div>
+
+            <button
+              class="btn btn-secondary btn-sm"
+              type="button"
+              (click)="nextPage()"
+              [disabled]="busy || page >= totalPages"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th class="sortable" (click)="toggleSort('name')">
+              Trainer
+              <span class="sort" *ngIf="sortBy === 'name'">
+                {{ sortDir === 'asc' ? '▲' : '▼' }}
+              </span>
+            </th>
+
+            <th class="sortable" (click)="toggleSort('email')">
+              Email
+              <span class="sort" *ngIf="sortBy === 'email'">
+                {{ sortDir === 'asc' ? '▲' : '▼' }}
+              </span>
+            </th>
+
+            <th class="sortable" (click)="toggleSort('specialization')">
+              Specialization
+              <span class="sort" *ngIf="sortBy === 'specialization'">
+                {{ sortDir === 'asc' ? '▲' : '▼' }}
+              </span>
+            </th>
+
+            <th class="center sortable" (click)="toggleSort('members')">
+              Active Members
+              <span class="sort" *ngIf="sortBy === 'members'">
+                {{ sortDir === 'asc' ? '▲' : '▼' }}
+              </span>
+            </th>
+
+            <th class="actions-head">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngIf="loading">
+            <td colspan="5" class="empty">Loading trainers...</td>
+          </tr>
+
+          <tr *ngIf="!loading && loadError">
+            <td colspan="5" class="empty">
+              <div class="empty-block">
+                <div class="empty-text">{{ loadError }}</div>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-inline"
+                  (click)="retry()"
+                >
+                  Retry
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && !loadError && items.length === 0">
+            <td colspan="5" class="empty">No trainers found.</td>
+          </tr>
+
+          <tr *ngFor="let trainer of items">
+            <td>{{ trainer.fullName }}</td>
+            <td>{{ trainer.email }}</td>
+            <td>{{ trainer.specialization || '-' }}</td>
+            <td class="center">
+              <span class="members-badge">{{ trainer.activeMembersCount }}</span>
+            </td>
+            <td>
+              <div class="actions-cell">
+                <button
+                  type="button"
+                  class="btn btn-secondary btn-sm"
+                  (click)="viewMembers(trainer)"
+                  [disabled]="busy"
+                >
+                  View Members
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

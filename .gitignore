@@ -1,0 +1,47 @@
+﻿# =========================
+# .NET / Backend
+# =========================
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Logs
+Logs/
+*.log
+
+# App settings (sensitive)
+appsettings.Development.json
+appsettings.Local.json
+
+# =========================
+# Node / Angular Frontend
+# =========================
+node_modules/
+dist/
+.angular/
+.cache/
+
+# Environment files
+.env
+.env.*
+
+# =========================
+# OS / Misc
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# Uploads / Runtime files
+# =========================
+uploads/
+
+# =========================
+# IDE
+# =========================
+.vscode/
+.idea/

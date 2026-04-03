@@ -1,0 +1,247 @@
+<div class="page">
+  <div class="page__header">
+    <div>
+      <h1 class="title">Training Plans</h1>
+      <p class="subtitle">Create and manage workout plans for your members.</p>
+    </div>
+
+    <button
+      class="btn btn-secondary btn-md header-btn"
+      type="button"
+      (click)="goToCreate()"
+      [disabled]="busy"
+    >
+      New training plan
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card__toolbar">
+      <div class="filters">
+        <input
+          class="input"
+          type="text"
+          placeholder="Search by plan name..."
+          [(ngModel)]="search"
+          (input)="onFiltersChanged()"
+        />
+
+        <app-custom-select
+          [options]="memberOptions"
+          [value]="memberId"
+          [disabled]="membersLoading"
+          (valueChange)="memberId = $event; onFiltersChanged()"
+        >
+        </app-custom-select>
+
+        <app-custom-select
+          [options]="sessionOptions"
+          [value]="sessionId"
+          [disabled]="sessionsLoading"
+          (valueChange)="sessionId = $event; onFiltersChanged()"
+        >
+        </app-custom-select>
+
+        <input
+          class="input"
+          type="number"
+          min="1"
+          placeholder="Min duration"
+          [(ngModel)]="minDurationDays"
+          (input)="onFiltersChanged()"
+        />
+
+        <input
+          class="input"
+          type="number"
+          min="1"
+          placeholder="Max duration"
+          [(ngModel)]="maxDurationDays"
+          (input)="onFiltersChanged()"
+        />
+
+        <button
+          type="button"
+          class="btn btn-outline btn-md"
+          (click)="clearFilters()"
+          [disabled]="busy"
+        >
+          Reset
+        </button>
+
+        <button
+          *ngIf="membersError"
+          type="button"
+          class="btn btn-outline btn-inline"
+          (click)="retryMembers()"
+          [disabled]="membersLoading"
+          title="Retry members"
+        >
+          Retry members
+        </button>
+
+        <button
+          *ngIf="sessionsError"
+          type="button"
+          class="btn btn-outline btn-inline"
+          (click)="retrySessions()"
+          [disabled]="sessionsLoading"
+          title="Retry sessions"
+        >
+          Retry sessions
+        </button>
+      </div>
+
+      <div class="paging">
+        <div class="paging-left">
+          <span class="muted">Total:</span> {{ total }}
+        </div>
+
+        <div class="paging-right">
+          <app-custom-select
+            label="Page size"
+            [options]="pageSizeOptions"
+            [value]="pageSize"
+            [disabled]="busy"
+            (valueChange)="pageSize = $event; changePageSize()"
+          >
+          </app-custom-select>
+
+          <button
+            class="btn btn-secondary btn-md"
+            type="button"
+            (click)="prevPage()"
+            [disabled]="busy || page <= 1"
+          >
+            Prev
+          </button>
+
+          <div class="page-indicator">
+            {{ page }} / {{ totalPages }}
+          </div>
+
+          <button
+            class="btn btn-secondary btn-md"
+            type="button"
+            (click)="nextPage()"
+            [disabled]="busy || page >= totalPages"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th class="sortable" (click)="toggleSort('name')">
+              Name
+              <span class="sort" *ngIf="sortBy === 'name'">
+                {{ sortDir === 'asc' ? '▲' : '▼' }}
+              </span>
+            </th>
+
+            <th class="sortable" (click)="toggleSort('member')">
+              Member
+              <span class="sort" *ngIf="sortBy === 'member'">
+                {{ sortDir === 'asc' ? '▲' : '▼' }}
+              </span>
+            </th>
+
+            <th class="right sortable" (click)="toggleSort('duration')">
+              Duration
+              <span class="sort" *ngIf="sortBy === 'duration'">
+                {{ sortDir === 'asc' ? '▲' : '▼' }}
+              </span>
+            </th>
+
+            <th class="right">Sessions</th>
+
+            <th class="sortable" (click)="toggleSort('created')">
+              Created
+              <span class="sort" *ngIf="sortBy === 'created'">
+                {{ sortDir === 'asc' ? '▲' : '▼' }}
+              </span>
+            </th>
+
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngIf="loading">
+            <td colspan="6" class="empty">Loading training plans...</td>
+          </tr>
+
+          <tr *ngIf="!loading && loadError">
+            <td colspan="6" class="empty">
+              <div class="empty-block">
+                <div class="empty-text">{{ loadError }}</div>
+
+                <button
+                  type="button"
+                  class="btn btn-outline btn-inline"
+                  (click)="retry()"
+                >
+                  Retry
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && !loadError && items.length === 0">
+            <td colspan="6" class="empty">No results.</td>
+          </tr>
+
+          <tr *ngFor="let item of items">
+            <td>
+              <div class="name-cell">
+                <div class="name-main">{{ item.name }}</div>
+                <div class="name-sub" *ngIf="item.description">
+                  {{ item.description }}
+                </div>
+              </div>
+            </td>
+
+            <td>{{ item.memberFullName }}</td>
+            <td class="right">{{ item.durationDays }} days</td>
+            <td class="right">{{ item.sessionCount }}</td>
+            <td>{{ formatDate(item.createdAtUtc) }}</td>
+
+            <td>
+              <div class="actions-cell">
+                <button
+                  type="button"
+                  class="btn btn-success btn-sm"
+                  (click)="edit(item.trainingPlanId)"
+                  [disabled]="busy"
+                >
+                  Edit
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-danger btn-sm"
+                  (click)="openDeleteDialog(item)"
+                  [disabled]="busy"
+                >
+                  {{ deletingId === item.trainingPlanId ? 'Deleting...' : 'Delete' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<app-confirmation-dialog
+  [isOpen]="isDeleteDialogOpen"
+  [data]="deleteDialogData"
+  (confirm)="confirmDelete()"
+  (cancel)="closeDeleteDialog()"
+>
+</app-confirmation-dialog>

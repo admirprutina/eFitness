@@ -1,0 +1,66 @@
+<div class="orders-page">
+  <div class="page-header">
+    <h1>My Orders</h1>
+    <button class="btn-secondary" (click)="continueShopping()">Continue Shopping</button>
+  </div>
+
+  <div *ngIf="loading" class="state-box">Loading orders…</div>
+  <div *ngIf="error" class="state-box error">{{ error }}</div>
+
+  <div *ngIf="!loading && !error">
+    <div *ngIf="orders.length === 0" class="state-box">
+      <p>You haven't placed any orders yet.</p>
+      <button class="btn-primary" (click)="continueShopping()">Browse Products</button>
+    </div>
+
+    <div *ngIf="orders.length > 0" class="orders-list">
+      <div class="order-row" *ngFor="let order of orders">
+        <div class="order-header" (click)="toggleDetail(order.orderId)">
+          <div class="order-meta">
+            <span class="order-id">#{{ order.orderId }}</span>
+            <span class="order-date">{{ formatDate(order.orderedAt) }}</span>
+          </div>
+          <div class="order-right">
+            <span [class]="getStatusClass(order.status)">{{ order.status }}</span>
+            <span class="order-total">${{ order.totalPrice | number:'1.2-2' }}</span>
+            <span class="expand-icon">{{ expandedOrderId === order.orderId ? '▲' : '▼' }}</span>
+          </div>
+        </div>
+
+        <div class="order-detail" *ngIf="expandedOrderId === order.orderId">
+          <div *ngIf="loadingDetail" class="detail-loading">Loading details…</div>
+          <div *ngIf="!loadingDetail && orderDetail">
+            <table class="detail-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Unit Price</th>
+                  <th>Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of orderDetail.items">
+                  <td>{{ item.productName }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>${{ item.price | number:'1.2-2' }}</td>
+                  <td>${{ item.price * item.quantity | number:'1.2-2' }}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="detail-total">
+              <span>Total</span>
+              <span>${{ orderDetail.totalPrice | number:'1.2-2' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button class="page-btn" (click)="prevPage()" [disabled]="page === 1">Previous</button>
+      <span class="page-info">{{ page }} / {{ totalPages }}</span>
+      <button class="page-btn" (click)="nextPage()" [disabled]="page === totalPages">Next</button>
+    </div>
+  </div>
+</div>

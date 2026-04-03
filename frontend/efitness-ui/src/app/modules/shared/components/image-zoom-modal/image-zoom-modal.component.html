@@ -1,0 +1,24 @@
+<div *ngIf="isOpen" class="zoom-backdrop" (click)="close()">
+  <div class="zoom-modal" (click)="$event.stopPropagation()">
+    <div class="zoom-toolbar">
+      <button type="button" class="btn" (click)="zoomOut()" [disabled]="zoom <= 1">-</button>
+      <span class="zoom-value">{{ (zoom * 100) | number:'1.0-0' }}%</span>
+      <button type="button" class="btn" (click)="zoomIn()" [disabled]="zoom >= 3">+</button>
+
+      <span class="spacer"></span>
+
+      <button type="button" class="btn btn-primary" (click)="close()">Close</button>
+    </div>
+
+    <div class="zoom-stage">
+      <img
+        *ngIf="imageUrl"
+        class="zoom-image"
+        [src]="imageUrl"
+        [style.transform]="'scale(' + zoom + ')'"
+        alt="Zoom image"
+      />
+      <div *ngIf="!imageUrl" class="empty">No image</div>
+    </div>
+  </div>
+</div>
