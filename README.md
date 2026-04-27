@@ -1,87 +1,193 @@
-eFitness is a full-stack fitness management application developed as a team project.
-The system supports three roles: Admin, Trainer and Member.
+# eFitness
 
-Main features of the application:
+eFitness is a full-stack fitness management application built as a team project.  
+The application is designed for fitness centers and supports three user roles: **Admin**, **Trainer**, and **Member**.
 
-Member shop with product browsing, orders and Stripe-based memberships
-Real-time communication between trainers and members
-Notification system with Firebase push notifications
-Support ticket system with status tracking and replies
-Admin panel for user management, product management and trainer assignments
-Trainer features for creating meal plans and training plans for assigned members
+The goal of the project was to build a real-world web application with authentication, role-based features, real-time communication, notifications, membership payments, and a modular architecture on both frontend and backend.
 
-Technologies used:
+## Features
 
-Angular (frontend)
-.NET (backend)
-REST API
-SQL database
-The project follows clean architecture and CQRS pattern.
-It uses JWT authentication with refresh tokens, validation, pagination and filtering across modules.
-Developed in collaboration with another developer using Azure DevOps (feature branches, pull requests).
-The application is in a near-final stage, with the remaining work dependent on finalizing the remaining features by the other team member.
+### Authentication and Security
+- Login and logout with JWT authentication
+- Refresh token support
+- Google reCAPTCHA integration
+- API rate limiting middleware
+- Role-based access control
 
-My contribution:
+### Member Features
+- Browse products in the shop
+- View product details with image gallery and zoom
+- Infinite scroll product loading
+- Manage membership through Stripe checkout
+- View assigned meal plans and training plans
+- Communicate with assigned trainer in real time
+- Receive and manage notifications
+- Submit and track support requests
 
-Authentication and security:
+### Trainer Features
+- View assigned members
+- Create and manage training plans
+- Create and manage meal plans
+- Chat with assigned members using SignalR
+- Receive notifications
+- Submit support requests
 
-Implemented login/logout with JWT and refresh tokens
-Integrated Google reCAPTCHA
-Added rate limiting middleware for API protection
+### Admin Features
+- Manage users
+- Manage products
+- Upload product images
+- Assign trainers to members
+- Manage support requests
+- Change request statuses and reply to tickets
 
-Shop and products:
+### Real-Time Communication
+- SignalR chat between trainers and members
+- Contact list based on trainer-member assignments
+- Typing indicator
+- Message history
 
-Developed member shop with infinite scroll
-Implemented product details with image gallery and zoom
-Built admin product management (CRUD)
-Added image upload for products
-Implemented filtering, validation and pagination
+### Notifications
+- Firebase backend integration
+- Push notification support
+- Notification center in the frontend
+- Read/unread notification status
+- Clear and manage notifications
 
-Training plans:
+### Support System
+- Support requests for members and trainers
+- Admin request management
+- Status tracking
+- Replies from all roles
+- Audit trail for status changes and messages
 
-Implemented CRUD for training plans
-Enabled trainers to create plans for assigned members
-Added training sessions (with seeding)
-Implemented filtering, validation and pagination
+### Custom Dashboards
+- Role-based dashboards
+- Customizable dashboard widgets
+- User dashboard preferences saved between sessions
 
-Trainer-member system and chat:
+## Tech Stack
 
-Implemented trainer-member assignment
-Built real-time chat using SignalR
-Added contact list for assigned members
-Implemented typing indicator
+### Frontend
+- Angular
+- TypeScript
+- RxJS
+- SignalR client
+- Firebase
+- Chart.js
+- Lucide icons
+- Modular Angular architecture
+- Lazy-loaded feature modules
 
-Notifications:
+### Backend
+- .NET
+- ASP.NET Core Web API
+- Entity Framework Core
+- SQL database
+- JWT authentication
+- SignalR
+- Firebase Admin SDK
+- Stripe integration
+- FluentValidation
+- Serilog
+- CQRS pattern
+- Clean Architecture
 
-Integrated Firebase on backend
-Built notification center on frontend
-Enabled viewing and managing notifications
+## Architecture
 
-Support system:
+The backend is organized using a layered clean architecture approach:
 
-Implemented support requests for members and trainers
-Enabled admin to manage requests and change status
-Added replies from all roles
-Implemented audit trail for status changes and messages
+- Domain – core entities and business rules
+- Application – use cases, CQRS handlers, DTOs and validation
+- Infrastructure – database, external services and integrations
+- API – controllers, middleware, hubs and application entry point
+- Tests – unit and integration tests
 
-Profile and UI:
+The frontend is structured using Angular feature modules, shared modules and lazy loading to keep the application maintainable and scalable.
 
-Implemented profile editing with role-based fields
-Added custom toast notifications
-Added confirmation dialogs
+## My Contribution
 
-Backend:
+This project was developed in collaboration with another developer.  
+My main responsibilities included:
 
-Clean architecture (Domain, Application, Infrastructure, API)
-CQRS pattern
-FluentValidation
-Pagination and filtering
-Unit and integration tests
-EF Fluent API configuration and data seeding
-Async/await with cancellation tokens
+- Authentication flow with JWT and refresh tokens
+- Login/logout functionality
+- Google reCAPTCHA integration
+- API rate limiting middleware
+- Member shop and product browsing
+- Infinite scroll product loading
+- Product details page with image gallery and zoom
+- Admin product management (CRUD)
+- Product image upload
+- Training plan management
+- Trainer-member assignment flow
+- SignalR real-time chat
+- Typing indicator
+- Firebase notification integration
+- Notification center with read/unread state
+- Support ticket system
+- Status tracking and replies
+- Audit trail for support requests
+- Profile editing with role-based fields
+- Custom toast notifications
+- Confirmation dialogs
+- Customizable user dashboards
 
-Frontend:
+## Development Workflow
 
-Angular components and modules
-Lazy loading
-Structured modular architecture
+The project was developed using Azure DevOps with:
+
+- Feature branches
+- Pull requests
+- Work item tracking
+- Task-based development
+- Code reviews before merging
+
+## Project Status
+
+The application is in a near-final stage and contains the main functionality expected from a fitness management platform.  
+Some parts of the project may still be improved or extended, especially around deployment configuration, UI polishing and additional testing.
+
+## Running the Project Locally
+
+### Backend
+
+1. Open the backend solution in Visual Studio  
+2. Update the connection string in `appsettings.Development.json`  
+3. Apply database migrations  
+4. Run the API project  
+
+### Frontend
+
+1. Open the frontend folder  
+2. Install dependencies:
+
+```bash
+npm install
+```
+
+3. Start the Angular application:
+
+```bash
+npm start
+```
+
+The frontend expects the backend API to run on:
+
+```
+https://localhost:7260
+```
+
+## Environment Configuration
+
+This repository does not include real production secrets.
+
+Before running the project locally, configure:
+
+- Database connection string
+- JWT secret
+- Firebase project settings
+- Stripe keys
+- Email settings
+- reCAPTCHA keys
+
+Use placeholder values in public configuration files and keep real secrets in local development settings or environment variables.

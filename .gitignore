@@ -18,30 +18,31 @@ appsettings.Development.json
 appsettings.Local.json
 
 # =========================
-# Node / Angular Frontend
+# Angular / Frontend
 # =========================
 node_modules/
 dist/
 .angular/
 .cache/
+coverage/
 
-# Environment files
+# Env files
 .env
 .env.*
 
 # =========================
-# OS / Misc
+# IDE / Editors
+# =========================
+.vscode/
+.idea/
+
+# =========================
+# OS / System
 # =========================
 .DS_Store
 Thumbs.db
 
 # =========================
-# Uploads / Runtime files
+# Runtime / Uploads
 # =========================
 uploads/
-
-# =========================
-# IDE
-# =========================
-.vscode/
-.idea/
