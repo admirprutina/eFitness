@@ -5,6 +5,12 @@ The application is designed for fitness centers and supports three user roles: *
 
 The goal of the project was to build a real-world web application with authentication, role-based features, real-time communication, notifications, membership payments, and a modular architecture on both frontend and backend.
 
+## Demo Accounts
+
+Admin: test@efitness.com / Test123!
+Trainer: test.trainer@efitness.com / Test123!
+Member: test.member@efitness.com / Test123!
+
 ## Features
 
 ### Authentication and Security
@@ -131,6 +137,53 @@ My main responsibilities included:
 - Custom toast notifications
 - Confirmation dialogs
 - Customizable user dashboards
+
+## Screenshots
+
+### Landing Page
+![Landing](screenshots/landing.png)
+
+### Login
+![Login](screenshots/login.png)
+
+### Register
+![Register](screenshots/register.png)
+
+### Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Shop
+![Shop](screenshots/shop.png)
+
+### Membership
+![Membership](screenshots/membership.png)
+
+### Product Details (Gallery & Zoom)
+![Product Details](screenshots/shop.png)
+
+### Chat
+![Chat](screenshots/chat.png)
+
+### Real-Time Chat
+![Chat Real-time](screenshots/chat-realtime.png)
+
+### Notifications
+![Notifications](screenshots/notifications.png)
+
+### Trainer - Members
+![Trainer Members](screenshots/trainer-members.png)
+
+### Training Plans
+![Training Plan](screenshots/training-plan.png)
+
+### Training Plan CRUD
+![Training Plan CRUD](screenshots/training-plan-crud.png)
+
+### Training Plan CRUD (Edit)
+![Training Plan CRUD 2](screenshots/training-plan-crud-2.png)
+
+### Admin Support
+![Admin Support](screenshots/admin-support.png)
 
 ## Development Workflow
 
